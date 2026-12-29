@@ -7,9 +7,8 @@ import utilities.DriverManager;
 import utilities.WaitUtilities;
 import utilities.TestConfig;
 
-public class LoginPage {
+public class LoginPage extends BasePage {
     private final DriverManager driverManager;
-    private final WaitUtilities waits;
     private final HomePage home;
 
     private final By email = By.cssSelector("input[name='username'], input[name='email'], input[type='email']");
@@ -24,8 +23,8 @@ public class LoginPage {
             "'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'my books')]");
 
     public LoginPage(DriverManager driverManager, WaitUtilities waits, HomePage home) {
+        super(waits);
         this.driverManager = driverManager;
-        this.waits = waits;
         this.home = home;
     }
 
@@ -40,33 +39,33 @@ public class LoginPage {
     public void openAt(String siteUrl) {
         home.open(siteUrl);
         home.openLogin();
-        waits.waitForUrlContains("/account/login");
+        waitUntilUrlContains("/account/login");
     }
 
     public boolean isFormVisible() {
-        return waits.waitForVisible(email).isDisplayed()
-                && waits.waitForVisible(password).isDisplayed();
+        return waitUntilElementIsVisible(email).isDisplayed()
+                && waitUntilElementIsVisible(password).isDisplayed();
     }
 
     public void submitEmptyForm() {
-        waits.waitForClickable(submit).click();
+        waitUntilElementIsVisible(submit).click();
     }
 
     public boolean hasInvalidField() {
-        WebElement field = waits.waitForVisible(invalidField);
+        WebElement field = waitUntilElementIsVisible(invalidField);
         return field.isDisplayed();
     }
 
     public void signIn(String emailAddress, String accountPassword) {
-        WebElement emailField = waits.waitForVisible(email);
+        WebElement emailField = waitUntilElementIsVisible(email);
         emailField.clear();
         emailField.sendKeys(emailAddress);
-        WebElement passwordField = waits.waitForVisible(password);
+        WebElement passwordField = waitUntilElementIsVisible(password);
         passwordField.clear();
         passwordField.sendKeys(accountPassword);
         try {
-            waits.waitForClickable(submit).click();
-            waits.waitForUrlNotContaining("/account/login");
+            waitUntilElementIsVisible(submit).click();
+            waitUntilUrlDoesNotContain("/account/login");
         } catch (TimeoutException e) {
             throw new AssertionError(
                     "Login navigation timed out. Check the browser page for a login error or an incomplete load.",
@@ -76,17 +75,17 @@ public class LoginPage {
 
     public void openMyBooks() {
         driverManager.getDriver().get(baseUrl() + "/account/books");
-        waits.waitForUrlContains("/account/books");
+        waitUntilUrlContains("/account/books");
     }
 
     public boolean isMyBooksVisible() {
-        return waits.waitForVisible(myBooksHeading).isDisplayed();
+        return waitUntilElementIsVisible(myBooksHeading).isDisplayed();
     }
 
     public WebElement signedInAccountLink() {
         driverManager.getDriver().get(baseUrl() + "/account/login");
         By identity = By.xpath("//p[contains(normalize-space(.), 'You are already logged into Open Library as')]/a");
-        return waits.waitForVisible(identity);
+        return waitUntilElementIsVisible(identity);
     }
 }
 

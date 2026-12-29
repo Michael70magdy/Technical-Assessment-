@@ -8,9 +8,8 @@ import utilities.DriverManager;
 import utilities.WaitUtilities;
 import java.util.UUID;
 
-public class PersonalListsPage {
+public class PersonalListsPage extends BasePage {
     private final DriverManager driver;
-    private final WaitUtilities waits;
     private final ListsFixture site;
     private final By name = By.cssSelector("#list-edit input[name='name']");
     private final By save = By.cssSelector("#list-edit button[type='submit'], #list-edit input[type='submit']");
@@ -18,17 +17,18 @@ public class PersonalListsPage {
     private String generatedName;
 
     public PersonalListsPage(DriverManager driver, WaitUtilities waits, ListsFixture site) {
-        this.driver = driver; this.waits = waits; this.site = site;
+        super(waits);
+        this.driver = driver; this.site = site;
     }
     public void openCreate() {
         driver.getDriver().get(site.baseUrl() + "/account/books");
-        waits.waitForClickable(By.cssSelector("a[href*='/lists/add'], a[href='/account/lists/add']")).click();
-        waits.waitForVisible(name);
+        waitUntilElementIsVisible(By.cssSelector("a[href*='/lists/add'], a[href='/account/lists/add']")).click();
+        waitUntilElementIsVisible(name);
     }
     public void create(String title) {
         openCreate();
         generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
-        fill(waits.waitForVisible(name), generatedName);
+        fill(waitUntilElementIsVisible(name), generatedName);
         selectBook(0, title);
         save();
     }
@@ -36,42 +36,42 @@ public class PersonalListsPage {
         openEdit();
         if (!site.live()) selectBook(1, title);
         else {
-            waits.waitForClickable(By.cssSelector(".mia__add")).click();
+            waitUntilElementIsVisible(By.cssSelector(".mia__add")).click();
             selectBook(1, title);
         }
         save();
     }
     public void removeSecond() {
         openEdit();
-        if (!site.live()) new Select(waits.waitForVisible(By.cssSelector("select[name='book1']"))).selectByValue("");
+        if (!site.live()) new Select(waitUntilElementIsVisible(By.cssSelector("select[name='book1']"))).selectByValue("");
         else {
             var controls = driver.getDriver().findElements(By.cssSelector(".mia__input .mia__remove"));
             if (controls.size() != 2) {
                 throw new IllegalStateException("Expected exactly two book removal controls before removing the second book");
             }
-            controls.get(1).click();
+            waitUntilElementIsVisible(controls.get(1)).click();
         }
         save();
     }
     private void openEdit() {
-        waits.waitForClickable(edit).click();
-        waits.waitForVisible(name);
+        waitUntilElementIsVisible(edit).click();
+        waitUntilElementIsVisible(name);
     }
     private void selectBook(int index, String title) {
         if (!site.live()) {
-            new Select(waits.waitForVisible(By.cssSelector("select[name='book" + index + "']"))).selectByVisibleText(title);
+            new Select(waitUntilElementIsVisible(By.cssSelector("select[name='book" + index + "']"))).selectByVisibleText(title);
             return;
         }
         By inputs = By.cssSelector("input[placeholder='Search for a book']");
-        WebElement search = waits.waitForLastVisible(inputs);
+        WebElement search = waitUntilLastElementIsVisible(inputs);
         fill(search, title);
-        waits.waitForClickable(By.xpath("//*[contains(@class,'ac_work') and contains(normalize-space(.)," + literal(title) + ")]")).click();
+        waitUntilElementIsVisible(By.xpath("//*[contains(@class,'ac_work') and contains(normalize-space(.)," + literal(title) + ")]")).click();
     }
     private void save() {
-        waits.waitForClickable(save).click();
-        waits.waitForTextContaining(By.tagName("h1"), generatedName);
+        waitUntilElementIsVisible(save).click();
+        waitUntilTextContains(By.tagName("h1"), generatedName);
         driver.getDriver().navigate().refresh();
-        waits.waitForTextContaining(By.tagName("h1"), generatedName);
+        waitUntilTextContains(By.tagName("h1"), generatedName);
     }
     public boolean containsBook(String title) {
         By locator = site.live()
@@ -83,11 +83,11 @@ public class PersonalListsPage {
         By locator = site.live()
                 ? By.xpath("//a[normalize-space(.)=" + literal(title) + "]")
                 : By.xpath("//li[@class='book-title' and normalize-space(.)=" + literal(title) + "]");
-        waits.waitForVisible(locator);
+        waitUntilElementIsVisible(locator);
     }
-    public void submitWithoutName() { openCreate(); waits.waitForClickable(save).click(); }
+    public void submitWithoutName() { openCreate(); waitUntilElementIsVisible(save).click(); }
     public boolean nameInvalid() {
-        return waits.waitForVisible(By.cssSelector("#list-edit input[name='name']:invalid")).isDisplayed();
+        return waitUntilElementIsVisible(By.cssSelector("#list-edit input[name='name']:invalid")).isDisplayed();
     }
     private void fill(WebElement element, String value) { element.clear(); element.sendKeys(value); }
     private String literal(String value) {

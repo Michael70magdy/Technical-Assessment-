@@ -7,9 +7,8 @@ import utilities.DriverManager;
 import utilities.RegistrationData;
 import utilities.WaitUtilities;
 
-public class SignupPage {
+public class SignupPage extends BasePage {
     private final DriverManager driverManager;
-    private final WaitUtilities waits;
     private final SignupFixture fixture;
     private final HomePage home;
 
@@ -26,8 +25,8 @@ public class SignupPage {
     private final By confirmationMessage = By.tagName("body");
 
     public SignupPage(DriverManager driverManager, WaitUtilities waits, SignupFixture fixture, HomePage home) {
+        super(waits);
         this.driverManager = driverManager;
-        this.waits = waits;
         this.fixture = fixture;
         this.home = home;
     }
@@ -35,7 +34,7 @@ public class SignupPage {
     public void open() {
         home.open(fixture.baseUrl());
         home.openSignup();
-        waits.waitForVisible(email);
+        waitUntilElementIsVisible(email);
     }
 
     public void enterGeneratedDetails(RegistrationData registration) {
@@ -57,7 +56,7 @@ public class SignupPage {
     }
 
     private void fill(By locator, String value) {
-        WebElement field = waits.waitForVisible(locator);
+        WebElement field = waitUntilElementIsVisible(locator);
         field.clear();
         field.sendKeys(value);
     }
@@ -68,27 +67,27 @@ public class SignupPage {
     }
 
     private void uncheck(By locator) {
-        WebElement checkbox = waits.waitForVisible(locator);
+        WebElement checkbox = waitUntilElementIsVisible(locator);
         if (checkbox.isSelected()) {
             checkbox.click();
         }
     }
 
     public void submit() {
-        waits.waitForClickable(signUpButton).click();
+        waitUntilElementIsVisible(signUpButton).click();
     }
 
     public void togglePasswordVisibility() {
-        waits.waitForClickable(passwordToggle).click();
+        waitUntilElementIsVisible(passwordToggle).click();
     }
 
     public boolean isPasswordType(String type) {
-        return waits.waitForAttribute(passwordField, "type", type);
+        return waitUntilAttributeEquals(passwordField, "type", type);
     }
 
     public void openLoginFromSignup() {
-        waits.waitForClickable(loginLink).click();
-        waits.waitForUrlContains("/account/login");
+        waitUntilElementIsVisible(loginLink).click();
+        waitUntilUrlContains("/account/login");
     }
 
     public boolean isLoginOpen() {
@@ -96,19 +95,19 @@ public class SignupPage {
     }
 
     public void waitForActivationInstructions() {
-        waits.waitForAnyText(By.tagName("body"),
+        waitUntilAnyText(By.tagName("body"),
                 "check your email", "verify your email", "activate your", "activation email");
     }
 
     public boolean confirmationShows(String screenName, String emailAddress) {
-        boolean greetingMatches = waits.waitForTextContaining(confirmationGreeting, "Hi " + screenName + "!");
-        boolean emailMatches = waits.waitForTextContaining(confirmationMessage, emailAddress);
-        waits.waitForAnyText(confirmationMessage, "verify your account", "verify your email", "activate your account");
+        boolean greetingMatches = waitUntilTextContains(confirmationGreeting, "Hi " + screenName + "!");
+        boolean emailMatches = waitUntilTextContains(confirmationMessage, emailAddress);
+        waitUntilAnyText(confirmationMessage, "verify your account", "verify your email", "activate your account");
         return greetingMatches && emailMatches;
     }
 
     public boolean emailInvalid() {
-        return waits.waitForVisible(By.cssSelector("#register input[type='email']:invalid")).isDisplayed();
+        return waitUntilElementIsVisible(By.cssSelector("#register input[type='email']:invalid")).isDisplayed();
     }}
 
 

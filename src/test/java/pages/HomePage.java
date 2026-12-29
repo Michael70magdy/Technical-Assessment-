@@ -1,19 +1,15 @@
 package pages;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import utilities.DriverManager;
-import utilities.TestConfig;
 import utilities.WaitUtilities;
 
-public class HomePage {
+public class HomePage extends BasePage {
     private final DriverManager driver;
-    private final WaitUtilities waits;
 
     public HomePage(DriverManager driver, WaitUtilities waits) {
+        super(waits);
         this.driver = driver;
-        this.waits = waits;
     }
 
     public void open(String siteUrl) {
@@ -29,12 +25,7 @@ public class HomePage {
     }
 
     private void follow(String path) {
-        By link = By.cssSelector("a[href='" + path + "']");
-        WebElement visibleLink = new WebDriverWait(driver.getDriver(), TestConfig.waitTimeout())
-                .until(browser -> browser.findElements(link).stream()
-                        .filter(element -> element.isDisplayed() && element.isEnabled())
-                        .findFirst().orElse(null));
-        visibleLink.click();
-        waits.waitForUrlContains(path);
+        waitUntilFirstElementIsVisible(By.cssSelector("a[href='" + path + "']")).click();
+        waitUntilUrlContains(path);
     }
 }

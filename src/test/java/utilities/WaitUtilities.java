@@ -22,7 +22,7 @@ public class WaitUtilities {
         return new WebDriverWait(driverManager.getDriver(), TestConfig.waitTimeout());
     }
 
-    public WebElement waitForVisible(By locator) {
+    public WebElement waitUntilElementIsVisible(By locator) {
         return scrollUtilities.scrollTo(locator);
     }
 
@@ -59,7 +59,17 @@ public class WaitUtilities {
             var visible = driver.findElements(locator).stream().filter(WebElement::isDisplayed).toList();
             return visible.isEmpty() ? null : visible.getLast();
         });
-    }}
+    }
+    public WebElement waitUntilElementIsVisible(WebElement element) {
+        return waitFor().until(ExpectedConditions.visibilityOf(element));
+    }
+
+    public WebElement waitUntilFirstElementIsVisible(By locator) {
+        return waitFor().until(driver -> driver.findElements(locator).stream()
+                .filter(WebElement::isDisplayed)
+                .findFirst().orElse(null));
+    }
+}
 
 
 

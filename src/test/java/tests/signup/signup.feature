@@ -3,15 +3,19 @@ Feature: Open Library registration
   I want to create an account
   So I can manage my personal books
 
-  # Local simulation by default. Use -Dregistration.live=true for a live submission.
   @registration @generatedRegistration
-  Scenario: Confirmation matches the submitted registration details
-    Given unique registration details are generated
+  Scenario Outline: Confirmation matches the submitted registration details for <namePrefix>
+    Given unique registration details are generated with prefix "<namePrefix>"
     And the reader opens the Open Library sign-up page
     When the reader enters the generated registration details
     And the optional preferences are left unchecked
     And the reader submits the sign-up form
     Then the confirmation shows the submitted name and email
+
+    Examples:
+      | namePrefix |
+      | Reader     |
+      | BookFan    |
 
   @signupUi @live
   Scenario: Password visibility can be changed

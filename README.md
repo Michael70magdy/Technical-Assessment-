@@ -25,9 +25,9 @@ Download **java-ui-reports-<run>-<attempt>** from the run's Artifacts section. I
 
 ### Download the Allure report
 
-After the workflow finishes, open the run in **Actions** and download **allure-html-report-<run>-<attempt>** under Artifacts. Extract the GitHub artifact ZIP, then extract `allure-report.zip`. The extracted folder contains `index.html` and all report assets.
+Open the completed GitHub Actions run and download **allure-html-report-<run>-<attempt>** under Artifacts. Extract the GitHub ZIP and open `index.html` in your browser. The report is generated in standalone mode and needs no local server.
 
-To view the report locally, serve the extracted folder with `python -m http.server 8000` from inside that folder, then open `http://localhost:8000`. This also works when the browser cannot load the report directly from a file. The artifact is produced after successful report generation, including after failed tests when results are available.
+The artifact is produced when Allure results are available, including after failed tests. Older runs contain a multi-file report that requires a local server. For those, extract the report folder and run `python -m http.server 8000` inside it, then open `http://localhost:8000`.
 
 ### Coverage
 
@@ -55,3 +55,13 @@ The last scenario in `src/test/java/tests/login/login.feature` signs in from the
 Set the account details in the ignored `resources/config.local.properties` using `account.defaultaccount.email`, `account.defaultaccount.password` and `account.defaultaccount.screenname`. The example screen name must match the configured account. `OL_EMAIL` and `OL_PASSWORD` override the local email and password. Keep live credentials out of GitHub.
 
 Run the login feature in IntelliJ with the activated test account configured. The default GitHub Actions run excludes live scenarios.
+
+## Account list access
+
+List scenarios sign in from the homepage, open My Books and follow All lists. To check access on the live site without creating or changing lists, run
+
+```powershell
+mvn test "-Dheadless=true" "-Dlists.live=true" "-Dcucumber.filter.tags=@listAccess"
+```
+
+The default CI run uses the local list simulation. Other live list scenarios can create or modify lists on the configured account.

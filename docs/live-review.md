@@ -11,6 +11,7 @@ The public Open Library pages were reachable during this review. Browser runs us
 | Generated registration confirmation | Not submitted live | Creates a real account and may send email. Local simulation remains available. |
 | Malformed registration email | Local only | Browser validation tested in the fixture. |
 | Activated reader sign-in and account name | Passed live | The supplied test account signed in and the displayed name and profile URL matched. |
+| Open account lists | Passed live | Signed in from the homepage and opened All lists. |
 | Create, add and remove books | Local only | Live selectors and navigation remain unverified. The live removal code now requires two controls and selects the second one. |
 | Empty list name | Local only | Live form behavior remains unverified. |
 

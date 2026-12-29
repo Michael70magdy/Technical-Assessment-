@@ -83,6 +83,11 @@ public class SignupSteps {
     @Then("the sign-up email is marked invalid")
     public void emailInvalid() {
         assertTrue(signupPage.emailInvalid(), "Malformed email must be rejected by the form");
-    }}
+    }
+    @Given("unique registration details are generated with prefix {string}")
+    public void generateDetailsWithPrefix(String prefix) {
+        registration = RegistrationData.generate(prefix);
+    }
+}
 
 

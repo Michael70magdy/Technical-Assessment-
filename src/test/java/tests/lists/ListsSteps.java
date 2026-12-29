@@ -14,8 +14,12 @@ public class ListsSteps {
     public ListsSteps(ListsFixture site, LoginPage login, PersonalListsPage lists) {
         this.site = site; this.login = login; this.lists = lists;
     }
-    @Given("a test reader is signed in for list management")
-    public void signIn() { login.openAt(site.baseUrl()); login.signIn(site.email(), site.password()); }
+    @Given("the reader opens the list login from the homepage")
+    public void openLogin() { login.openAt(site.baseUrl()); }
+    @When("the reader signs in to the list test account")
+    public void signIn() { login.signIn(site.email(), site.password()); }
+    @When("the reader opens their account lists")
+    public void openAccountLists() { lists.openAccountLists(); }
     @When("the reader creates a personal list with {string}")
     public void create(String title) { lists.create(title); }
     @When("the reader adds {string} to the list")
@@ -38,5 +42,9 @@ public class ListsSteps {
     public void emptyName() { lists.submitWithoutName(); }
     @Then("the list name is marked invalid")
     public void invalidName() { assertTrue(lists.nameInvalid(), "An empty list name must be rejected"); }
-}
 
+    @Then("their account lists are visible")
+    public void verifyAccountLists() {
+        assertTrue(lists.accountListsVisible(), "The signed-in reader's lists should be visible");
+    }
+}

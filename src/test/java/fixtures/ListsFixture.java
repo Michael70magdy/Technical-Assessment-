@@ -41,7 +41,9 @@ public class ListsFixture {
             send(x, "<form method='post'><input name='email' type='email' required>" +
                     "<input type='password' required><button type='submit'>Log in</button></form>");
         } else if (path.equals("/account/books")) {
-            send(x, "<h1>My Books</h1><a href='/account/lists/add'>Create a list</a>");
+            send(x, "<h1>My Books</h1><a href='/people/test/lists'>All lists</a>");
+        } else if (path.equals("/people/test/lists")) {
+            send(x, "<h1>My lists</h1><a href='/account/lists/add'>Create a list</a>");
         } else if (path.equals("/account/lists/add") || path.equals("/lists/edit")) {
             boolean editing = path.equals("/lists/edit");
             if ("POST".equals(x.getRequestMethod())) {
@@ -96,4 +98,3 @@ public class ListsFixture {
         x.sendResponseHeaders(200, body.length); x.getResponseBody().write(body); x.close();
     }
 }
-

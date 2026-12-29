@@ -6,7 +6,9 @@ Feature: Personal book lists
   # Local simulation by default. Live execution requires an activated test account.
   @personalLists @riskHigh
   Scenario: Adding and removing a book preserves the rest of the list
-    Given a test reader is signed in for list management
+    Given the reader opens the list login from the homepage
+    When the reader signs in to the list test account
+    And the reader opens their account lists
     When the reader creates a personal list with "Pride and Prejudice"
     Then the saved list contains "Pride and Prejudice"
     When the reader adds "Frankenstein" to the list
@@ -18,7 +20,16 @@ Feature: Personal book lists
 
   @personalLists @riskMedium
   Scenario: A list cannot be saved without a name
-    Given a test reader is signed in for list management
+    Given the reader opens the list login from the homepage
+    When the reader signs in to the list test account
+    And the reader opens their account lists
     When the reader submits a new list without a name
     Then the list name is marked invalid
 
+
+  @personalLists @listAccess @riskHigh
+  Scenario: A signed-in reader can open their account lists
+    Given the reader opens the list login from the homepage
+    When the reader signs in to the list test account
+    And the reader opens their account lists
+    Then their account lists are visible

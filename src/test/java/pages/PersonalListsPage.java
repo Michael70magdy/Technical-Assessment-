@@ -20,11 +20,25 @@ public class PersonalListsPage extends BasePage {
         super(waits);
         this.driver = driver; this.site = site;
     }
-    public void openCreate() {
+    private final By listsHeading = By.xpath("//*[self::h1 or self::h2 or self::h3][contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'lists')]");
+    private final By createList = By.cssSelector("ol-button[aria-label='Create a new list'], a[href$='/lists/add'], a[href='/account/lists/add']");
+
+    public void openAccountLists() {
         driver.getDriver().get(site.baseUrl() + "/account/books");
-        waitUntilElementIsVisible(By.cssSelector("a[href*='/lists/add'], a[href='/account/lists/add']")).click();
+        waitUntilFirstElementIsVisible(By.xpath("//a[contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'all lists')]")).click();
+        waitUntilUrlContains("/lists");
+        waitUntilElementIsVisible(listsHeading);
+    }
+
+    public boolean accountListsVisible() {
+        return waitUntilElementIsVisible(listsHeading).isDisplayed();
+    }
+
+    public void openCreate() {
+        waitUntilElementIsVisible(createList).click();
         waitUntilElementIsVisible(name);
     }
+
     public void create(String title) {
         openCreate();
         generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
@@ -95,5 +109,3 @@ public class PersonalListsPage extends BasePage {
         return "'" + value + "'";
     }
 }
-
-

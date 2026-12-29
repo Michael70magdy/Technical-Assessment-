@@ -47,6 +47,26 @@ jobs:
             echo "No Allure results were produced."
           fi
 
+      - name: Archive Allure HTML report
+        id: archive
+        if: ${{ always() && steps.report.outcome == 'success' }}
+        shell: bash
+        run: |
+          if [ -f target/site/allure-maven-plugin/index.html ]; then
+            (cd target/site/allure-maven-plugin && zip -qr "$GITHUB_WORKSPACE/target/allure-report.zip" .)
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Allure HTML report was not available."
+          fi
+
+      - name: Publish downloadable Allure report
+        if: ${{ always() && steps.archive.outputs.created == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-html-report-${{ github.run_number }}-${{ github.run_attempt }}
+          path: target/allure-report.zip
+          if-no-files-found: error
+
       - name: Publish test artifacts
         id: artifacts
         if: always()
@@ -85,5 +105,3 @@ jobs:
             echo "| Allure report | $REPORT |"
             echo "| Artifact upload | $ARTIFACT |"
           } >> "$GITHUB_STEP_SUMMARY"
-
-

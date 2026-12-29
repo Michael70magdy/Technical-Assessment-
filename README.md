@@ -23,6 +23,12 @@ The workflow is in [`.github/workflows/local-ui-tests.yml`](.github/workflows/lo
 
 Download **java-ui-reports-<run>-<attempt>** from the run's Artifacts section. It includes available Cucumber HTML, Allure results and HTML, Surefire reports, console log and failure screenshots. Screenshots are captured when the browser is still available. A build failure before tests start cannot produce test screenshots.
 
+### Download the Allure report
+
+After the workflow finishes, open the run in **Actions** and download **allure-html-report-<run>-<attempt>** under Artifacts. Extract the GitHub artifact ZIP, then extract `allure-report.zip`. The extracted folder contains `index.html` and all report assets.
+
+To view the report locally, serve the extracted folder with `python -m http.server 8000` from inside that folder, then open `http://localhost:8000`. This also works when the browser cannot load the report directly from a file. The artifact is produced after successful report generation, including after failed tests when results are available.
+
 ### Coverage
 
 CI executes all scenarios except those tagged `@live`. Registration and personal-list scenarios use local simulations by default. These tests check the automation and simulated UI behavior. They do not establish that the public Open Library service behaves identically. Live login and signup UI scenarios are excluded because they require external connectivity and, for account access, an activated test account. Live list selectors remain unverified.
@@ -41,5 +47,3 @@ mvn allure:report
 Run `RunCucumberTest` in IntelliJ for the same suite. Set the VM option `-Dcucumber.filter.tags=not @live` and optionally `-Dheadless=true`.
 
 See [test engineering](docs/test-engineering.md) for risks, scenario priorities and limitations, and [AI usage](docs/ai-usage.md) for the assistance summary.
-
-

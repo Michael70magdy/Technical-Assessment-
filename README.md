@@ -47,3 +47,11 @@ mvn allure:report
 Run `RunCucumberTest` in IntelliJ for the same suite. Set the VM option `-Dcucumber.filter.tags=not @live` and optionally `-Dheadless=true`.
 
 See [live review](docs/live-review.md), [test engineering](docs/test-engineering.md) for risks, scenario priorities and limitations, and [AI usage](docs/ai-usage.md) for the assistance summary.
+
+## Live account-name login check
+
+The last scenario in `src/test/java/tests/login/login.feature` signs in from the homepage using the configured email and password. It checks the signed-in account name and profile link against the example screen name. Login accepts an email and password, so the screen name is an expected value rather than a login field.
+
+Set the account details in the ignored `resources/config.local.properties` using `account.defaultaccount.email`, `account.defaultaccount.password` and `account.defaultaccount.screenname`. The example screen name must match the configured account. `OL_EMAIL` and `OL_PASSWORD` override the local email and password. Keep live credentials out of GitHub.
+
+Run the login feature in IntelliJ with the activated test account configured. The default GitHub Actions run excludes live scenarios.

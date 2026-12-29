@@ -17,10 +17,10 @@ Feature: Open Library login
     Given an activated Open Library test account "<googleAccount>" is configured
     And the reader opens the Open Library login page
     When the reader signs in with the configured account
-    Then the reader can access My Books
+    Then the signed-in account name matches "<screenName>"
 
     Examples:
-      | googleAccount |
-      | defaultAccount |
+      | googleAccount  | screenName      |
+      | defaultAccount | MichaelTest1234 |
 
 

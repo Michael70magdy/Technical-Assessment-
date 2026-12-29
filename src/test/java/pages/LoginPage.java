@@ -82,6 +82,12 @@ public class LoginPage {
     public boolean isMyBooksVisible() {
         return waits.waitForVisible(myBooksHeading).isDisplayed();
     }
+
+    public WebElement signedInAccountLink() {
+        driverManager.getDriver().get(baseUrl() + "/account/login");
+        By identity = By.xpath("//p[contains(normalize-space(.), 'You are already logged into Open Library as')]/a");
+        return waits.waitForVisible(identity);
+    }
 }
 
 

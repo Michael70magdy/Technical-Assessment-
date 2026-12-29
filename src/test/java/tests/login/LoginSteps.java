@@ -7,6 +7,9 @@ import pages.LoginPage;
 import utilities.TestConfig;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.net.URI;
+import java.util.Locale;
 
 public class LoginSteps {
     private final LoginPage loginPage;
@@ -52,6 +55,16 @@ public class LoginSteps {
     public void verifyMyBooks() {
         loginPage.openMyBooks();
         assertTrue(loginPage.isMyBooksVisible(), "My Books should be visible after login");
+    }
+
+    @Then("the signed-in account name matches {string}")
+    public void verifyAccountName(String expectedName) {
+        assertEquals(TestConfig.accountScreenName("defaultAccount"), expectedName,
+                "Scenario name should match the configured test account");
+        var accountLink = loginPage.signedInAccountLink();
+        assertEquals(expectedName, accountLink.getText().trim(), "Signed-in account name should match");
+        assertEquals("/people/" + expectedName.toLowerCase(Locale.ROOT), URI.create(accountLink.getAttribute("href")).getPath().toLowerCase(Locale.ROOT),
+                "Signed-in account profile should match the expected screen name");
     }
 }
 

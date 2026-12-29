@@ -46,4 +46,4 @@ mvn allure:report
 
 Run `RunCucumberTest` in IntelliJ for the same suite. Set the VM option `-Dcucumber.filter.tags=not @live` and optionally `-Dheadless=true`.
 
-See [test engineering](docs/test-engineering.md) for risks, scenario priorities and limitations, and [AI usage](docs/ai-usage.md) for the assistance summary.
+See [live review](docs/live-review.md), [test engineering](docs/test-engineering.md) for risks, scenario priorities and limitations, and [AI usage](docs/ai-usage.md) for the assistance summary.

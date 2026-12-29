@@ -44,7 +44,13 @@ public class PersonalListsPage {
     public void removeSecond() {
         openEdit();
         if (!site.live()) new Select(waits.waitForVisible(By.cssSelector("select[name='book1']"))).selectByValue("");
-        else waits.waitForClickable(By.cssSelector(".mia__input .mia__remove")).click();
+        else {
+            var controls = driver.getDriver().findElements(By.cssSelector(".mia__input .mia__remove"));
+            if (controls.size() != 2) {
+                throw new IllegalStateException("Expected exactly two book removal controls before removing the second book");
+            }
+            controls.get(1).click();
+        }
         save();
     }
     private void openEdit() {

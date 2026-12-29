@@ -43,7 +43,7 @@ Registration generates unique synthetic details. The local fixture displays a co
 
 The selected workflows exercise the highest-value reader outcomes and common input errors. Local fixtures provide repeatable UI checks of our automation and simulated behavior. They do not prove that Open Library implements the same behavior. The list live selectors and navigation have not been verified against the real site. Live runs require network access and a dedicated activated account. A live list run creates a real uniquely named QA list that may need manual cleanup. A live registration creates an account and may send email. Use an approved test account and address.
 
-Actual email receipt, activation-link completion, duplicate accounts, server-side validation, permissions between accounts, parallel edits, accessibility, performance and browser compatibility remain outside automated coverage. Check activation manually with a test mailbox. The live site was unreachable during the latest verification, so its behavior remains unverified.
+Actual email receipt, activation-link completion, duplicate accounts, server-side validation, permissions between accounts, parallel edits, accessibility, performance and browser compatibility remain outside automated coverage. Check activation manually with a test mailbox. Public pages were reachable during the latest review. See [live review](live-review.md) for results and remaining limitations.
 
 ## Running
 

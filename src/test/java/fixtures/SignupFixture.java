@@ -20,6 +20,10 @@ public class SignupFixture {
         try {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/account/create", this::handle);
+            server.createContext("/", exchange -> {
+                if (!"/".equals(exchange.getRequestURI().getPath())) { exchange.sendResponseHeaders(404, -1); exchange.close(); return; }
+                send(exchange, 200, "<h1>Welcome to Open Library</h1><a href='/account/create'>Sign Up</a>");
+            });
             server.start();
         } catch (IOException e) {
             throw new IllegalStateException("Could not start local signup fixture", e);

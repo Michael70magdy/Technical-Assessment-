@@ -11,6 +11,7 @@ public class SignupPage {
     private final DriverManager driverManager;
     private final WaitUtilities waits;
     private final SignupFixture fixture;
+    private final HomePage home;
 
     private final By email = By.cssSelector("#register input[name='email'], #register input[type='email']");
     private final By screenName = By.cssSelector("#register input[name='username']");
@@ -24,14 +25,16 @@ public class SignupPage {
     private final By confirmationGreeting = By.tagName("h1");
     private final By confirmationMessage = By.tagName("body");
 
-    public SignupPage(DriverManager driverManager, WaitUtilities waits, SignupFixture fixture) {
+    public SignupPage(DriverManager driverManager, WaitUtilities waits, SignupFixture fixture, HomePage home) {
         this.driverManager = driverManager;
         this.waits = waits;
         this.fixture = fixture;
+        this.home = home;
     }
 
     public void open() {
-        driverManager.getDriver().get(fixture.baseUrl() + "/account/create");
+        home.open(fixture.baseUrl());
+        home.openSignup();
         waits.waitForVisible(email);
     }
 

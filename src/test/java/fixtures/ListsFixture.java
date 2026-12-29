@@ -34,7 +34,9 @@ public class ListsFixture {
 
     private void handle(HttpExchange x) throws IOException {
         String path = x.getRequestURI().getPath();
-        if (path.equals("/account/login")) {
+        if (path.equals("/")) {
+            send(x, "<h1>Welcome to Open Library</h1><a href='/account/login'>Log In</a>");
+        } else if (path.equals("/account/login")) {
             if ("POST".equals(x.getRequestMethod())) { redirect(x, "/account/books"); return; }
             send(x, "<form method='post'><input name='email' type='email' required>" +
                     "<input type='password' required><button type='submit'>Log in</button></form>");

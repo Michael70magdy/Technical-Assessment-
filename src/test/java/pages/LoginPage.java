@@ -10,6 +10,7 @@ import utilities.TestConfig;
 public class LoginPage {
     private final DriverManager driverManager;
     private final WaitUtilities waits;
+    private final HomePage home;
 
     private final By email = By.cssSelector("input[name='username'], input[name='email'], input[type='email']");
     private final By password = By.cssSelector("input[type='password']");
@@ -22,9 +23,10 @@ public class LoginPage {
             "//*[self::h1 or self::h2][contains(translate(normalize-space(.), " +
             "'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'my books')]");
 
-    public LoginPage(DriverManager driverManager, WaitUtilities waits) {
+    public LoginPage(DriverManager driverManager, WaitUtilities waits, HomePage home) {
         this.driverManager = driverManager;
         this.waits = waits;
+        this.home = home;
     }
 
     private String baseUrl() {
@@ -36,7 +38,8 @@ public class LoginPage {
     }
 
     public void openAt(String siteUrl) {
-        driverManager.getDriver().get(siteUrl + "/account/login");
+        home.open(siteUrl);
+        home.openLogin();
         waits.waitForUrlContains("/account/login");
     }
 

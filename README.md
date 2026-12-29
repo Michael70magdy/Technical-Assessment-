@@ -1,6 +1,6 @@
 # Open Library Java UI Automation
 
-Java 22, Maven, Selenium, Cucumber, JUnit Platform and Allure tests for Open Library reader journeys. Open the project as a Maven project in IntelliJ IDEA.
+Java 22, Maven, Selenium, Cucumber, JUnit Platform and Allure tests for Open Library reader journeys. Open the project as a Maven project in IntelliJ IDEA. Live login and signup scenarios start at https://openlibrary.org/ and follow the homepage links. Local simulations start at their own equivalent homepage.
 
 ## GitHub Actions
 

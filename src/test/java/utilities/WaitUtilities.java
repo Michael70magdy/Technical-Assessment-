@@ -1,0 +1,65 @@
+package utilities;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.util.Arrays;
+import java.util.Locale;
+
+
+public class WaitUtilities {
+    private final DriverManager driverManager;
+    private final ScrollUtilities scrollUtilities;
+
+    public WaitUtilities(DriverManager driverManager, ScrollUtilities scrollUtilities) {
+        this.driverManager = driverManager;
+        this.scrollUtilities = scrollUtilities;
+    }
+
+    private WebDriverWait waitFor() {
+        return new WebDriverWait(driverManager.getDriver(), TestConfig.waitTimeout());
+    }
+
+    public WebElement waitForVisible(By locator) {
+        return scrollUtilities.scrollTo(locator);
+    }
+
+    public WebElement waitForClickable(By locator) {
+        scrollUtilities.scrollTo(locator);
+        return waitFor().until(ExpectedConditions.elementToBeClickable(locator));
+    }
+
+    public void waitForUrlContains(String text) {
+        waitFor().until(ExpectedConditions.urlContains(text));
+    }
+
+    public void waitForUrlNotContaining(String text) {
+        waitFor().until(ExpectedConditions.not(ExpectedConditions.urlContains(text)));
+    }
+
+    public boolean waitForAttribute(By locator, String attribute, String value) {
+        return waitFor().until(ExpectedConditions.attributeToBe(locator, attribute, value));
+    }
+
+    public boolean waitForTextContaining(By locator, String text) {
+        return waitFor().until(ExpectedConditions.textToBePresentInElementLocated(locator, text));
+    }
+
+    public void waitForAnyText(By locator, String... snippets) {
+        waitFor().until(driver -> {
+            String text = driver.findElement(locator).getText().toLowerCase(Locale.ROOT);
+            return Arrays.stream(snippets).anyMatch(text::contains);
+        });
+    }
+
+    public WebElement waitForLastVisible(By locator) {
+        return waitFor().until(driver -> {
+            var visible = driver.findElements(locator).stream().filter(WebElement::isDisplayed).toList();
+            return visible.isEmpty() ? null : visible.getLast();
+        });
+    }}
+
+
+

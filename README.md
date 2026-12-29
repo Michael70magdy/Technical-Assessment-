@@ -1,0 +1,45 @@
+# Open Library Java UI Automation
+
+Java 22, Maven, Selenium, Cucumber, JUnit Platform and Allure tests for Open Library reader journeys. Open the project as a Maven project in IntelliJ IDEA.
+
+## GitHub Actions
+
+The workflow is in [`.github/workflows/local-ui-tests.yml`](.github/workflows/local-ui-tests.yml). It runs on every push, on pull requests and on manual dispatch. GitHub-hosted Ubuntu runners provide Chrome and run the tests headlessly. No deployment or account secrets are required for the default CI run.
+
+### Setup
+
+1. Put this project in a GitHub repository, including the `.github/workflows` directory.
+2. Before committing, check `resources/config.properties` for personal credentials. The tracked configuration uses placeholders. Put local values in the ignored `resources/config.local.properties` file, or use `OL_EMAIL` and `OL_PASSWORD` environment variables for live tests.
+3. Push the commit. Ensure GitHub Actions is enabled for the repository.
+4. Open **Actions → Java Selenium CI** to view the run. Use **Run workflow** for a manual run when the workflow is on the default branch.
+
+### Execution flow
+
+1. Check out the source and configure Temurin JDK 22 with a Maven dependency cache.
+2. Check Chrome, then run `mvn -B -ntp clean package -DskipTests` to download dependencies and compile the project.
+3. Run `mvn -B -ntp test -Dheadless=true '-Dcucumber.filter.tags=not @live'`.
+4. Generate an Allure HTML report when results exist. Cucumber also generates its HTML report during execution.
+5. Upload available reports, logs and screenshots even when a preceding step fails. The run summary shows **Passed** or **Failed** for test execution and lists each stage outcome. A report or upload failure also makes the job fail.
+
+Download **java-ui-reports-<run>-<attempt>** from the run's Artifacts section. It includes available Cucumber HTML, Allure results and HTML, Surefire reports, console log and failure screenshots. Screenshots are captured when the browser is still available. A build failure before tests start cannot produce test screenshots.
+
+### Coverage
+
+CI executes all scenarios except those tagged `@live`. Registration and personal-list scenarios use local simulations by default. These tests check the automation and simulated UI behavior. They do not establish that the public Open Library service behaves identically. Live login and signup UI scenarios are excluded because they require external connectivity and, for account access, an activated test account. Live list selectors remain unverified.
+
+For an intentional live run, follow [the test engineering guide](docs/test-engineering.md). Live registration can create real accounts and send email. Live list testing can create a real list requiring cleanup.
+
+## Local execution
+
+Install JDK 22, Maven and Chrome. Selenium Manager resolves the matching driver when needed.
+
+```powershell
+mvn test "-Dheadless=true" "-Dcucumber.filter.tags=not @live"
+mvn allure:report
+```
+
+Run `RunCucumberTest` in IntelliJ for the same suite. Set the VM option `-Dcucumber.filter.tags=not @live` and optionally `-Dheadless=true`.
+
+See [test engineering](docs/test-engineering.md) for risks, scenario priorities and limitations, and [AI usage](docs/ai-usage.md) for the assistance summary.
+
+

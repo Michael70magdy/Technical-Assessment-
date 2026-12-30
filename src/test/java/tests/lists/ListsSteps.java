@@ -28,7 +28,7 @@ public class ListsSteps {
     @When("the reader removes {string} from the list")
     public void remove(String title) {
         assertEquals(addedBook, title, "This scenario removes the book that was added");
-        lists.removeSecond();
+        lists.removeBook(title);
     }
     @Then("the saved list contains {string}")
     public void contains(String title) {
@@ -37,6 +37,7 @@ public class ListsSteps {
     }
     @Then("the saved list does not contain {string}")
     public void excludes(String title) {
+        lists.waitForBookToDisappear(title);
         assertFalse(lists.containsBook(title), "Saved list should not contain " + title);
     }
     @When("the reader submits a new list without a name")

@@ -33,7 +33,7 @@ public class ScrollUtilities {
         WebElement element = waitFor().until(ExpectedConditions.visibilityOfElementLocated(locator));
         if (!isInViewport(element)) {
             ((JavascriptExecutor) driverManager.getDriver()).executeScript(
-                    "arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", element);
+                    "arguments[0].scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});", element);
         }
         return waitFor().until(driver -> {
             WebElement current = driver.findElement(locator);

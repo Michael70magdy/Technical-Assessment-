@@ -65,9 +65,38 @@ public class WaitUtilities {
     }
 
     public WebElement waitUntilFirstElementIsVisible(By locator) {
-        return waitFor().until(driver -> driver.findElements(locator).stream()
+        WebElement element = waitFor().until(driver -> driver.findElements(locator).stream()
                 .filter(WebElement::isDisplayed)
                 .findFirst().orElse(null));
+        ((org.openqa.selenium.JavascriptExecutor) driverManager.getDriver()).executeScript(
+                "arguments[0].scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});", element);
+        return element;
+    }
+
+    public WebElement waitForButtonInShadowRoots(String label) {
+        return waitFor().until(driver -> {
+            Object result = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("""
+                    const label = arguments[0];
+                    function findButton(root) {
+                        for (const button of root.querySelectorAll('ol-button, button')) {
+                            if (button.textContent.trim() === label) return button;
+                        }
+                        for (const element of root.querySelectorAll('*')) {
+                            if (element.shadowRoot) {
+                                const button = findButton(element.shadowRoot);
+                                if (button) return button;
+                            }
+                        }
+                        return null;
+                    }
+                    return findButton(document);
+                    """, label);
+            return result instanceof WebElement element && element.isDisplayed() ? element : null;
+        });
+    }
+
+    public void waitUntilNoVisibleElements(By locator) {
+        waitFor().until(driver -> driver.findElements(locator).stream().noneMatch(WebElement::isDisplayed));
     }
 
     public void waitUntilElementIsAbsent(By locator) {

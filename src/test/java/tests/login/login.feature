@@ -4,10 +4,9 @@ Feature: Open Library login
   I want to sign in
   So I can access my personal books
 
-  Scenario Outline: Login field <field> is visible
+  Scenario Outline: The Open Library login form displays the "<field>" field
     And the reader opens the Open Library login page
     When the login field "<field>" is visible
-
     And the reader logs out if signed in
     And the browser is closed
 
@@ -16,11 +15,10 @@ Feature: Open Library login
       | email    |
       | password |
 
-  Scenario Outline: Verify That Required Login Fields Can't Be left Empty
+  Scenario Outline: Submitting the empty login form marks the "<field>" field invalid
     And the reader opens the Open Library login page
     And the reader submits the empty login form
     When the required login field "<field>" is marked invalid
-
     And the reader logs out if signed in
     And the browser is closed
 
@@ -29,12 +27,11 @@ Feature: Open Library login
       | email    |
       | password |
 
-  Scenario Outline: An activated reader signs in with <userAccount>
+  Scenario Outline: Signing in with "<userAccount>" displays the expected account name "<userName>"
     And an activated Open Library test account "<userAccount>" is configured
     And the reader opens the Open Library login page
     And the reader signs in with the configured account
     When the signed-in account name matches "<userName>"
-
     And the reader logs out if signed in
     And the browser is closed
 

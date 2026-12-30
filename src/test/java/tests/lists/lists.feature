@@ -10,12 +10,11 @@ Feature: Personal book lists
     And the reader signs in to the list test account
     And the reader opens their account lists
   @personalLists @riskHigh
-  Scenario Outline: Removing <removed> preserves <kept>
+  Scenario Outline: Removing "<removed>" from a saved personal list leaves "<kept>" on the list
     And a personal list contains "<kept>" and "<removed>"
     And the reader removes "<removed>" from the list
     When the saved list contains "<kept>"
     When the saved list does not contain "<removed>"
-
     And the reader logs out if signed in
     And the browser is closed
 
@@ -25,10 +24,9 @@ Feature: Personal book lists
       | Frankenstein         | Pride and Prejudice  |
 
   @personalLists @riskMedium
-  Scenario Outline: A list cannot be saved without a <field>
+  Scenario Outline: Submitting a new personal list without a <field> marks the field invalid
     And the reader submits a new list without a name
     When the list field "<field>" is marked invalid
-
     And the reader logs out if signed in
     And the browser is closed
 
@@ -37,9 +35,8 @@ Feature: Personal book lists
       | name  |
 
   @personalLists @listAccess @riskHigh
-  Scenario Outline: A signed-in reader can open their account lists
+  Scenario Outline: A signed-in reader can open the "<section>" section from My Books
     When the account section "<section>" is visible
-
     And the reader logs out if signed in
     And the browser is closed
 

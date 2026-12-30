@@ -11,8 +11,9 @@ The public Open Library pages were reachable during this review. Browser runs us
 | Generated registration confirmation | Not submitted live | Creates a real account and may send email. Local simulation remains available. |
 | Malformed registration email | Local only | Browser validation tested in the fixture. |
 | Activated reader sign-in and account name | Passed live | The supplied test account signed in and the displayed name and profile URL matched. |
-| Open account lists | Passed live | Signed in from the homepage and opened All lists. |
-| Create, add and remove books | Local only | Live selectors and navigation remain unverified. The live removal code now requires two controls and selects the second one. |
+| Open account lists | Passed live | Signed in from the homepage and followed the account lists link. |
+| Create and remove books | Passed live | Both removal examples created a list, confirmed removal of the selected book and checked the remaining book. Live runs create QA lists that remain on the test account. |
+| Add a book to an existing list | Local only | Live behavior remains unverified. |
 | Empty list name | Local only | Live form behavior remains unverified. |
 
 The CI suite uses local simulations for registration and lists. Live results above apply only to the explicitly executed public UI scenarios. No live account was created or modified during this review.
@@ -21,3 +22,7 @@ The CI suite uses local simulations for registration and lists. Live results abo
 
 Investigate the password visibility failure with the browser console and network panel. Retain the assertion until the expected behavior is established. Verify account and list workflows with a dedicated activated test account when live changes are authorized.
 
+
+A failed Cucumber step skips the remaining steps in that scenario. Scenarios excluded by a tag filter also appear as skipped in the JUnit summary. The live high-risk removal examples can be run with:
+
+    mvn test "-Dheadless=true" "-Dtest=RunCucumberTest" "-Dcucumber.filter.tags=@riskHigh and @personalLists and not @listAccess"

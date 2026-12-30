@@ -4,7 +4,7 @@ Feature: Open Library registration
   So I can manage my personal books
 
   @registration @generatedRegistration
-  Scenario Outline: Confirmation matches the submitted registration details for <namePrefix>
+  Scenario Outline: Registration with the "<namePrefix>" name prefix confirms the submitted name and email
     And unique registration details are generated with prefix "<namePrefix>"
     And the reader opens the Open Library sign-up page
     And the reader enters the generated registration details
@@ -21,13 +21,12 @@ Feature: Open Library registration
       | BookFan    |
 
   @signupUi @live
-  Scenario Outline: Password visibility changes to <visibleType> and back
+  Scenario Outline: Toggling the sign-up password field changes its type to "<visibleType>" and back to "<hiddenType>"
     And the sign-up form is open
     And the reader toggles password visibility
     When the password field has type "<visibleType>"
     And the reader toggles password visibility
     When the password field has type "<hiddenType>"
-
     And the reader logs out if signed in
     And the browser is closed
 
@@ -36,11 +35,10 @@ Feature: Open Library registration
       | text        | password   |
 
   @signupUi @live
-  Scenario Outline: Existing readers can open the login page
+  Scenario Outline: Following the sign-up form login link opens the "<path>" page
     And the sign-up form is open
     And the reader follows the sign-up form's log in link
     When the page path is "<path>"
-
     And the reader logs out if signed in
     And the browser is closed
 
@@ -49,12 +47,11 @@ Feature: Open Library registration
       | /account/login |
 
   @registration @generatedRegistration @riskMedium
-  Scenario Outline: Malformed email <email> cannot be submitted
+  Scenario Outline: Submitting sign-up with malformed email "<email>" marks the email field invalid
     And unique registration details are generated
     And the reader opens the Open Library sign-up page
     And the reader submits the generated details with email "<email>"
     When the sign-up email is marked invalid
-
     And the reader logs out if signed in
     And the browser is closed
 

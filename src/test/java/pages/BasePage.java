@@ -47,6 +47,14 @@ public abstract class BasePage {
         return synchronization.waitForLastVisible(element);
     }
 
+    protected WebElement waitForButtonInShadowRoots(String label) {
+        return synchronization.waitForButtonInShadowRoots(label);
+    }
+
+    protected void waitUntilNoVisibleElements(By element) {
+        synchronization.waitUntilNoVisibleElements(element);
+    }
+
     protected void waitUntilElementIsAbsent(By element) {
         synchronization.waitUntilElementIsAbsent(element);
     }}

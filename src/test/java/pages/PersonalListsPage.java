@@ -25,7 +25,7 @@ public class PersonalListsPage extends BasePage {
 
     public void openAccountLists() {
         driver.getDriver().get(site.baseUrl() + "/account/books");
-        waitUntilFirstElementIsVisible(By.xpath("//a[contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'all lists')]")).click();
+        waitUntilFirstElementIsVisible(By.cssSelector("a[href*='/people/'][href$='/lists']")).click();
         waitUntilUrlContains("/lists");
         waitUntilElementIsVisible(listsHeading);
     }
@@ -81,7 +81,7 @@ public class PersonalListsPage extends BasePage {
 
     private By savedBook(String title) {
         return site.live()
-                ? By.cssSelector("a[href*='" + workKey(title) + "']")
+                ? By.cssSelector("a[href^='" + workKey(title) + "'], a[href^='https://openlibrary.org" + workKey(title) + "']")
                 : By.xpath("//li[@class='book-title' and normalize-space(.)=" + literal(title) + "]");
     }
 
@@ -94,17 +94,20 @@ public class PersonalListsPage extends BasePage {
         }
         save();
     }
-    public void removeSecond() {
-        openEdit();
-        if (!site.live()) new Select(waitUntilElementIsVisible(By.cssSelector("select[name='book1']"))).selectByValue("");
-        else {
-            var controls = driver.getDriver().findElements(By.cssSelector(".mia__input .mia__remove"));
-            if (controls.size() != 2) {
-                throw new IllegalStateException("Expected exactly two book removal controls before removing the second book");
-            }
-            waitUntilElementIsVisible(controls.get(1)).click();
+    public void removeBook(String title) {
+        if (!site.live()) {
+            openEdit();
+            new Select(waitUntilElementIsVisible(By.cssSelector("select[name='book1']"))).selectByValue("");
+            save();
+            return;
         }
-        save();
+        String key = workKey(title);
+        By remove = By.xpath("//a[contains(@href," + literal(key) + ")]" +
+                "/ancestor::*[.//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]][1]" +
+                "//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]");
+        waitUntilElementIsVisible(remove).click();
+        waitForButtonInShadowRoots("Remove").click();
+        waitForBookToDisappear(title);
     }
     private void openEdit() {
         waitUntilFirstElementIsVisible(edit).click();
@@ -121,18 +124,24 @@ public class PersonalListsPage extends BasePage {
         waitUntilElementIsVisible(By.xpath("//*[contains(@class,'ac_work') and contains(normalize-space(.)," + literal(title) + ")]")).click();
     }
     private void save() {
-        waitUntilElementIsVisible(save).click();
+        var button = waitUntilElementIsVisible(save);
+        ((org.openqa.selenium.JavascriptExecutor) driver.getDriver()).executeScript(
+                "arguments[0].scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});", button);
+        waitUntilElementIsVisible(button).click();
         waitUntilTextContains(By.tagName("h1"), generatedName);
         driver.getDriver().navigate().refresh();
         waitUntilTextContains(By.tagName("h1"), generatedName);
     }
     public boolean containsBook(String title) {
         By locator = savedBook(title);
-        return !driver.getDriver().findElements(locator).isEmpty();
+        return driver.getDriver().findElements(locator).stream().anyMatch(WebElement::isDisplayed);
     }
     public void waitForSavedBook(String title) {
         By locator = savedBook(title);
         waitUntilElementIsVisible(locator);
+    }
+    public void waitForBookToDisappear(String title) {
+        waitUntilNoVisibleElements(savedBook(title));
     }
     public void submitWithoutName() { openCreate(); waitUntilElementIsVisible(save).click(); }
     public boolean nameInvalid() {

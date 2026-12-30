@@ -30,8 +30,8 @@ public class PersonalListsPage extends BasePage {
         waitUntilElementIsVisible(listsHeading);
     }
 
-    public boolean accountListsVisible() {
-        return waitUntilElementIsVisible(listsHeading).isDisplayed();
+    public boolean accountListsVisible(String section) {
+        return waitUntilElementIsVisible(listsHeading).getText().toLowerCase(java.util.Locale.ROOT).contains(section.toLowerCase(java.util.Locale.ROOT));
     }
 
     public void openCreate() {

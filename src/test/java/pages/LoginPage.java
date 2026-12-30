@@ -87,7 +87,23 @@ public class LoginPage extends BasePage {
         By identity = By.xpath("//p[contains(normalize-space(.), 'You are already logged into Open Library as')]/a");
         return waitUntilElementIsVisible(identity);
     }
-}
+
+    public boolean isFieldVisible(String field) {
+        return waitUntilElementIsVisible(loginField(field, false)).isDisplayed();
+    }
+
+    public boolean isFieldInvalid(String field) {
+        return waitUntilElementIsVisible(loginField(field, true)).isDisplayed();
+    }
+
+    private By loginField(String field, boolean invalid) {
+        String selector = switch (field) {
+            case "email" -> "form:has(input[type='password']) input[type='email']";
+            case "password" -> "form input[type='password']";
+            default -> throw new IllegalArgumentException("Unknown login field: " + field);
+        };
+        return By.cssSelector(selector + (invalid ? ":invalid" : ""));
+    }}
 
 
 

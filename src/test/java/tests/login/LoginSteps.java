@@ -66,5 +66,14 @@ public class LoginSteps {
         assertEquals("/people/" + expectedName.toLowerCase(Locale.ROOT), URI.create(accountLink.getAttribute("href")).getPath().toLowerCase(Locale.ROOT),
                 "Signed-in account profile should match the expected screen name");
     }
-}
+
+    @Then("the login field {string} is visible")
+    public void verifyFieldVisible(String field) {
+        assertTrue(loginPage.isFieldVisible(field), "Login field should be visible: " + field);
+    }
+
+    @Then("the required login field {string} is marked invalid")
+    public void verifyFieldInvalid(String field) {
+        assertTrue(loginPage.isFieldInvalid(field), "Required login field should be invalid: " + field);
+    }}
 

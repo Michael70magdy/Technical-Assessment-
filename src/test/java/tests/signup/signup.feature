@@ -18,25 +18,36 @@ Feature: Open Library registration
       | BookFan    |
 
   @signupUi @live
-  Scenario: Password visibility can be changed
+  Scenario Outline: Password visibility changes to <visibleType> and back
     Given the sign-up form is open
     When the reader toggles password visibility
-    Then the password field has type "text"
+    Then the password field has type "<visibleType>"
     When the reader toggles password visibility
-    Then the password field has type "password"
+    Then the password field has type "<hiddenType>"
+
+    Examples:
+      | visibleType | hiddenType |
+      | text        | password   |
 
   @signupUi @live
-  Scenario: Existing readers can open login
+  Scenario Outline: Existing readers can open the login page
     Given the sign-up form is open
     When the reader follows the sign-up form's log in link
-    Then the login page is open
+    Then the page path is "<path>"
 
-
+    Examples:
+      | path           |
+      | /account/login |
 
   @registration @generatedRegistration @riskMedium
-  Scenario: A malformed email cannot be submitted
+  Scenario Outline: Malformed email <email> cannot be submitted
     Given unique registration details are generated
     And the reader opens the Open Library sign-up page
-    When the reader enters an invalid email with the generated details
+    When the reader submits the generated details with email "<email>"
     Then the sign-up email is marked invalid
 
+    Examples:
+      | email          |
+      | not-an-email   |
+      | reader@        |
+      | @example.com   |

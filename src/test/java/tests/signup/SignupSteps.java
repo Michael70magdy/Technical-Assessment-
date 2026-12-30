@@ -73,10 +73,10 @@ public class SignupSteps {
         assertTrue(signupPage.isLoginOpen(), "Login page should be open");
     }
 
-    @When("the reader enters an invalid email with the generated details")
-    public void invalidEmail() {
+    @When("the reader submits the generated details with email {string}")
+    public void invalidEmail(String email) {
         signupPage.enterGeneratedDetails(registration);
-        signupPage.enterEmail("not-an-email");
+        signupPage.enterEmail(email);
         signupPage.submit();
     }
 
@@ -88,6 +88,10 @@ public class SignupSteps {
     public void generateDetailsWithPrefix(String prefix) {
         registration = RegistrationData.generate(prefix);
     }
-}
+
+    @Then("the page path is {string}")
+    public void verifyPagePath(String path) {
+        assertTrue(signupPage.isPagePath(path), "Unexpected page path");
+    }}
 
 

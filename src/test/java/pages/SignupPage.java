@@ -108,6 +108,9 @@ public class SignupPage extends BasePage {
 
     public boolean emailInvalid() {
         return waitUntilElementIsVisible(By.cssSelector("#register input[type='email']:invalid")).isDisplayed();
+    }
+    public boolean isPagePath(String expectedPath) {
+        return java.net.URI.create(driverManager.getDriver().getCurrentUrl()).getPath().equals(expectedPath);
     }}
 
 

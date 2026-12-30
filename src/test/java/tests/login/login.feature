@@ -4,23 +4,31 @@ Feature: Open Library login
   I want to sign in
   So I can access my personal books
 
-  Scenario: Login form is visible
+  Scenario Outline: Login field <field> is visible
     Given the reader opens the Open Library login page
-    Then the email and password fields are visible
-
-  Scenario: Empty login is rejected
-    Given the reader opens the Open Library login page
-    When the reader submits the empty login form
-    Then a required login field is marked invalid
-
-  Scenario Outline: An activated reader signs in with <googleAccount>
-    Given an activated Open Library test account "<googleAccount>" is configured
-    And the reader opens the Open Library login page
-    When the reader signs in with the configured account
-    Then the signed-in account name matches "<screenName>"
+    Then the login field "<field>" is visible
 
     Examples:
-      | googleAccount  | screenName      |
-      | defaultAccount | MichaelTest1234 |
+      | field    |
+      | email    |
+      | password |
 
+  Scenario Outline: Empty login marks <field> invalid
+    Given the reader opens the Open Library login page
+    When the reader submits the empty login form
+    Then the required login field "<field>" is marked invalid
 
+    Examples:
+      | field    |
+      | email    |
+      | password |
+
+  Scenario Outline: An activated reader signs in with <userAccount>
+    Given an activated Open Library test account "<userAccount>" is configured
+    And the reader opens the Open Library login page
+    When the reader signs in with the configured account
+    Then the signed-in account name matches "<userName>"
+
+    Examples:
+      | userAccount    | userName        |
+      | defaultAccount | MichaelTest1234  |

@@ -3,12 +3,11 @@ package pages;
 import utilities.TestConfig;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import utilities.DriverManager;
+import utilities.WebDriverSingleton;
 import utilities.WaitUtilities;
 import java.util.UUID;
 
 public class PersonalListsPage extends BasePage {
-    private final DriverManager driver = DriverManager.getInstance();
     private final By name = By.cssSelector("#list-edit input[name='name']");
     private final By invalidName = By.cssSelector("#list-edit input[name='name']:invalid");
     private final By save = By.cssSelector("#list-edit button[type='submit'], #list-edit input[type='submit']");
@@ -36,7 +35,7 @@ public class PersonalListsPage extends BasePage {
         super(waits);
     }
     public void openMyBooks() {
-        driver.getDriver().get(TestConfig.baseUrl() + "/account/books");
+        WebDriverSingleton.getWebDriver().get(TestConfig.baseUrl() + "/account/books");
         waitUntilUrlContains("/books");
     }
 
@@ -57,9 +56,9 @@ public class PersonalListsPage extends BasePage {
 
     public void create(String title) {
         openCreate();
-        String url = driver.getDriver().getCurrentUrl();
+        String url = WebDriverSingleton.getWebDriver().getCurrentUrl();
         String seed = java.net.URLEncoder.encode(workKey(title), java.nio.charset.StandardCharsets.UTF_8);
-        driver.getDriver().get(url + "?seeds=" + seed);
+        WebDriverSingleton.getWebDriver().get(url + "?seeds=" + seed);
         waitUntilAttributeEquals(firstSeed, "value", workKey(title));
         generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
         fill(waitUntilElementIsVisible(name), generatedName);
@@ -70,8 +69,8 @@ public class PersonalListsPage extends BasePage {
     public void createWithBooks(String first, String second) {
         openCreate();
         String seeds = workKey(first) + "," + workKey(second);
-        String url = driver.getDriver().getCurrentUrl();
-        driver.getDriver().get(url + "?seeds=" + java.net.URLEncoder.encode(seeds, java.nio.charset.StandardCharsets.UTF_8));
+        String url = WebDriverSingleton.getWebDriver().getCurrentUrl();
+        WebDriverSingleton.getWebDriver().get(url + "?seeds=" + java.net.URLEncoder.encode(seeds, java.nio.charset.StandardCharsets.UTF_8));
         waitUntilAttributeEquals(firstSeed, "value", workKey(first));
         waitUntilAttributeEquals(secondSeed, "value", workKey(second));
         generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
@@ -129,7 +128,7 @@ public class PersonalListsPage extends BasePage {
         waitUntilElementIsVisible(name);
     }
     private void openAdditionalBookField() {
-        var browser = driver.getDriver();
+        var browser = WebDriverSingleton.getWebDriver();
         // The page can finish loading before its autocomplete handler is attached.
         // Retry only while there is no visible search field to avoid duplicate rows.
         var deadline = java.time.Instant.now().plus(utilities.TestConfig.waitTimeout());
@@ -158,12 +157,12 @@ public class PersonalListsPage extends BasePage {
     private void save() {
         waitUntilElementIsVisible(save).click();
         waitUntilTextContains(listTitle, generatedName);
-        driver.getDriver().navigate().refresh();
+        WebDriverSingleton.getWebDriver().navigate().refresh();
         waitUntilTextContains(listTitle, generatedName);
     }
     public boolean containsBook(String title) {
         By locator = savedBook(title);
-        return driver.getDriver().findElements(locator).stream().anyMatch(WebElement::isDisplayed);
+        return WebDriverSingleton.getWebDriver().findElements(locator).stream().anyMatch(WebElement::isDisplayed);
     }
     public void waitForSavedBook(String title) {
         By locator = savedBook(title);

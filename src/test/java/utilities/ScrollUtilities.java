@@ -8,10 +8,14 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class ScrollUtilities {
     public WebElement scrollTo(By locator) {
-        var driver = DriverManager.getInstance().getDriver();
+        var driver = WebDriverSingleton.getWebDriver();
         WebElement element = new WebDriverWait(driver, TestConfig.waitTimeout())
                 .until(ExpectedConditions.visibilityOfElementLocated(locator));
-        new Actions(driver).moveToElement(element).perform();
+        return scrollTo(element);
+    }
+
+    public WebElement scrollTo(WebElement element) {
+        new Actions(WebDriverSingleton.getWebDriver()).moveToElement(element).perform();
         return element;
     }
 }

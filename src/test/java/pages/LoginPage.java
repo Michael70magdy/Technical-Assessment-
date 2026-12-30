@@ -3,12 +3,11 @@ package pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
-import utilities.DriverManager;
+import utilities.WebDriverSingleton;
 import utilities.WaitUtilities;
 import utilities.TestConfig;
 
 public class LoginPage extends BasePage {
-    private final DriverManager driverManager = DriverManager.getInstance();
     private final HomePage home;
 
     private final By identity = By.xpath("//p[contains(normalize-space(.), 'You are already logged into Open Library as')]/a");
@@ -89,7 +88,7 @@ public class LoginPage extends BasePage {
     }
 
     public void openMyBooks() {
-        driverManager.getDriver().get(baseUrl() + "/account/books");
+        WebDriverSingleton.getWebDriver().get(baseUrl() + "/account/books");
         waitUntilUrlContains("/account/books");
     }
 
@@ -98,7 +97,7 @@ public class LoginPage extends BasePage {
     }
 
     public void openSignedInAccountIdentity() {
-        driverManager.getDriver().get(baseUrl() + "/account/login");
+        WebDriverSingleton.getWebDriver().get(baseUrl() + "/account/login");
     }
 
     public WebElement signedInAccountLink() {

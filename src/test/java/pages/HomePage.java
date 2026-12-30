@@ -1,20 +1,19 @@
 package pages;
 
 import org.openqa.selenium.By;
-import utilities.DriverManager;
+import utilities.WebDriverSingleton;
 import utilities.WaitUtilities;
 
 public class HomePage extends BasePage {
     private final By loginLink = By.cssSelector("a[href='/account/login']");
     private final By signupLink = By.cssSelector("a[href='/account/create']");
-    private final DriverManager driver = DriverManager.getInstance();
 
     public HomePage(WaitUtilities waits) {
         super(waits);
     }
 
     public void open(String siteUrl) {
-        driver.getDriver().get(siteUrl.replaceAll("/+$", "") + "/");
+        WebDriverSingleton.getWebDriver().get(siteUrl.replaceAll("/+$", "") + "/");
     }
 
     public void openLogin() {

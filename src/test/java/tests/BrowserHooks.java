@@ -5,7 +5,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
-import utilities.DriverManager;
+import utilities.WebDriverSingleton;
 import pages.LogoutPage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,7 +13,6 @@ import java.nio.file.Path;
 import java.util.UUID;
 
 public class BrowserHooks {
-    private final DriverManager driverManager = DriverManager.getInstance();
     private final LogoutPage logout;
 
     public BrowserHooks(LogoutPage logout) {
@@ -22,14 +21,14 @@ public class BrowserHooks {
 
     @Before
     public void startBrowser() {
-        driverManager.start();
+        WebDriverSingleton.getDriverSingleton();
     }
 
     @After
     public void closeBrowser(Scenario scenario) {
         try {
             if (scenario.isFailed()) {
-                byte[] screenshot = ((TakesScreenshot) driverManager.getDriver())
+                byte[] screenshot = ((TakesScreenshot) WebDriverSingleton.getWebDriver())
                         .getScreenshotAs(OutputType.BYTES);
                 scenario.attach(screenshot, "image/png", "Failure screenshot");
                 try {
@@ -47,7 +46,7 @@ public class BrowserHooks {
                 try { logout.logoutIfSignedIn(); }
                 catch (RuntimeException e) { System.err.println("Logout cleanup failed: " + e.getClass().getSimpleName()); }
             }
-            driverManager.quit();
+            WebDriverSingleton.close();
         }
     }
 }

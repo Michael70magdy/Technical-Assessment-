@@ -2,12 +2,11 @@ package pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import utilities.DriverManager;
+import utilities.WebDriverSingleton;
 import utilities.TestConfig;
 import utilities.WaitUtilities;
 
 public class SignupPage extends BasePage {
-    private final DriverManager driverManager = DriverManager.getInstance();
     private final HomePage home;
 
     private final By email = By.cssSelector("#register input[name='email'], #register input[type='email']");
@@ -90,7 +89,7 @@ public class SignupPage extends BasePage {
     }
 
     public boolean isLoginOpen() {
-        return driverManager.getDriver().getCurrentUrl().contains("/account/login");
+        return WebDriverSingleton.getWebDriver().getCurrentUrl().contains("/account/login");
     }
 
     public void waitForActivationInstructions() {
@@ -121,5 +120,5 @@ public class SignupPage extends BasePage {
         return waitUntilElementIsVisible(invalidEmail).isDisplayed();
     }
     public boolean isPagePath(String expectedPath) {
-        return java.net.URI.create(driverManager.getDriver().getCurrentUrl()).getPath().equals(expectedPath);
+        return java.net.URI.create(WebDriverSingleton.getWebDriver().getCurrentUrl()).getPath().equals(expectedPath);
     }}

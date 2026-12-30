@@ -58,7 +58,7 @@ Run the login feature in IntelliJ with the activated test account configured. Th
 
 ## Account list access
 
-The list feature Background signs in from the homepage before every scenario, opens My Books and follows All lists. IntelliJ uses the configured live account by default. Live create and edit scenarios create a real QA list that may be public and may require cleanup. Use a dedicated test account. To check access on the live site without creating or changing lists, run
+Each list scenario explicitly signs in from the homepage, opens My Books and follows the account lists link. IntelliJ uses the configured live account by default. Live create and edit scenarios create a real QA list that may be public and may require cleanup. Use a dedicated test account. To check access on the live site without creating or changing lists, run
 
 ```powershell
 mvn test "-Dheadless=true" "-Dlists.live=true" "-Dcucumber.filter.tags=@listAccess"

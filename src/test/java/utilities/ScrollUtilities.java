@@ -30,15 +30,16 @@ public class ScrollUtilities {
     }
 
     public WebElement scrollTo(By locator) {
-        WebElement element = waitFor().until(ExpectedConditions.visibilityOfElementLocated(locator));
-        if (!isInViewport(element)) {
-            ((JavascriptExecutor) driverManager.getDriver()).executeScript(
-                    "arguments[0].scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});", element);
-        }
         return waitFor().until(driver -> {
-            WebElement current = driver.findElement(locator);
-            return current.isDisplayed() && isInViewport(current) ? current : null;
+            for (WebElement element : driver.findElements(locator)) {
+                if (!element.isDisplayed()) continue;
+                if (!isInViewport(element)) {
+                    ((JavascriptExecutor) driver).executeScript(
+                            "arguments[0].scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});", element);
+                }
+                if (element.isDisplayed() && isInViewport(element)) return element;
+            }
+            return null;
         });
     }
 }
-

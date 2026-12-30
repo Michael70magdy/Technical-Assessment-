@@ -49,11 +49,11 @@ public class PersonalListsPage extends BasePage {
     public void openAccountLists() {
         waitUntilFirstElementIsVisible(accountListsLink).click();
         waitUntilUrlContains("/lists");
-        waitUntilElementIsVisible(listsHeading);
+        waitUntilFirstElementIsVisible(listsHeading);
     }
 
     public boolean accountListsVisible(String section) {
-        return waitUntilElementIsVisible(listsHeading).getText().toLowerCase(java.util.Locale.ROOT).contains(section.toLowerCase(java.util.Locale.ROOT));
+        return waitUntilFirstElementIsVisible(listsHeading).getText().toLowerCase(java.util.Locale.ROOT).contains(section.toLowerCase(java.util.Locale.ROOT));
     }
 
     public void openCreate() {

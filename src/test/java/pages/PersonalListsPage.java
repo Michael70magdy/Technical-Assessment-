@@ -154,7 +154,8 @@ public class PersonalListsPage extends BasePage {
             return;
         }
 
-        waitUntilElementIsVisible(removeButton(title)).click();
+        waitForDocumentComplete();
+        clickAfterScrolling(removeButton(title));
         waitForButtonInShadowRoots("Remove").click();
         waitForBookToDisappear(title);
     }

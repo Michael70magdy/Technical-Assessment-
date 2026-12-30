@@ -47,6 +47,10 @@ public abstract class BasePage {
         return synchronization.waitForLastVisible(element);
     }
 
+    protected void clickAfterScrolling(By locator) {
+        synchronization.clickAfterScrolling(locator);
+    }
+
     protected void waitForDocumentComplete() {
         synchronization.waitForDocumentComplete();
     }

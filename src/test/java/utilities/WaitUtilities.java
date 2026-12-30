@@ -73,6 +73,22 @@ public class WaitUtilities {
         return element;
     }
 
+    public void clickAfterScrolling(By locator) {
+        waitFor().until(driver -> {
+            try {
+                WebElement element = driver.findElement(locator);
+                if (!element.isDisplayed() || !element.isEnabled()) return false;
+                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "arguments[0].scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});", element);
+                element.click();
+                return true;
+            } catch (org.openqa.selenium.ElementClickInterceptedException |
+                     org.openqa.selenium.StaleElementReferenceException e) {
+                return false;
+            }
+        });
+    }
+
     public void waitForDocumentComplete() {
         waitFor().until(driver -> "complete".equals(
                 ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("return document.readyState")));

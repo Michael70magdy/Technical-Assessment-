@@ -65,3 +65,7 @@ mvn test "-Dheadless=true" "-Dlists.live=true" "-Dcucumber.filter.tags=@listAcce
 ```
 
 The default CI run sets `-Dlists.live=false` to use the local list simulation. Set the same option in IntelliJ VM options for local simulation.
+
+## Browser window and ad dismissal
+
+Chrome starts maximized. Headless runs use a 1440 × 1000 fallback size. The Selenium listener checks for recognizable ad-close controls during browser interactions, including inside identified advertisement frames. It leaves unrelated close buttons alone. Checks are throttled and occur on the next Selenium command, so an ad with different markup may need an additional selector in `AdPopupHandler`.

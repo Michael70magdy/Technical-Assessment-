@@ -40,7 +40,9 @@ For a standalone HTML file on Windows, use the bundled CLI after it has been ins
 
 ## GitHub Actions
 
-[Java Selenium CI](.github/workflows/local-ui-tests.yml) runs on pushes, pull requests and manual dispatch. It checks out the source, installs Java 22, builds with Maven and runs public Open Library UI scenarios in headless Chrome. It excludes `@live` scenarios because they may require credentials or change account data. The public site and network must be available.
+[Java Selenium CI](.github/workflows/local-ui-tests.yml) runs on pushes, pull requests and manual dispatch. It checks out the source, installs Java 22, builds with Maven and runs every Login, Signup and Lists scenario in headless Chrome. Set repository secrets under **Settings → Secrets and variables → Actions**. Use `OL_EMAIL`, `OL_PASSWORD` and `OL_SCREEN_NAME` for a dedicated activated Open Library test account. Set `OL_REGISTRATION_EMAIL_TEMPLATE` to an approved mailbox template containing `{id}`, for example `testmail+{id}@your-domain.com` if your mailbox supports aliases. The workflow fails clearly when required secrets are unavailable, including on fork pull requests. The public site and network must be available.
+
+The full suite can create real accounts, send verification emails and create QA lists on the configured account on every run. Use dedicated test data and an approved mailbox. List cleanup may be needed.
 
 The job publishes available reports, logs and failure screenshots even if tests fail. The job summary shows the execution status. Download the standalone Allure HTML artifact from the completed run, extract the ZIP and open `index.html`.
 

@@ -51,7 +51,10 @@ public final class TestConfig {
         if (!"defaultAccount".equalsIgnoreCase(alias)) {
             throw new IllegalArgumentException("Only defaultAccount is configured");
         }
-        String value = PROPERTIES.getProperty("account.defaultaccount.screenname");
+        String value = System.getenv("OL_SCREEN_NAME");
+        if (value == null || value.isBlank()) {
+            value = PROPERTIES.getProperty("account.defaultaccount.screenname");
+        }
         if (value == null || value.isBlank()) {
             throw new IllegalStateException("Set account.defaultaccount.screenname in resources/config.properties");
         }

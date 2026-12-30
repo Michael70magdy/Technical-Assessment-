@@ -54,10 +54,9 @@ public class LoginSteps {
         assertTrue(login.isFieldInvalid(field), "Required login field should be invalid: " + field);
     }
 
-    @When("the signed-in account name matches {string}")
-    public void verifyAccountName(String expectedName) {
-        assertEquals(TestConfig.accountScreenName("defaultAccount"), expectedName,
-                "Scenario name should match the configured test account");
+    @When("the signed-in account name matches the configured account")
+    public void verifyAccountName() {
+        String expectedName = TestConfig.accountScreenName("defaultAccount");
         var accountLink = login.signedInAccountLink();
         assertEquals(expectedName, accountLink.getText().trim(), "Signed-in account name should match");
         assertEquals("/people/" + expectedName.toLowerCase(Locale.ROOT),

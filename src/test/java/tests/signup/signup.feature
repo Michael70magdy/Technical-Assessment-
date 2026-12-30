@@ -3,7 +3,7 @@ Feature: Open Library registration
   I want to create an account
   So I can manage my personal books
 
-  @registration @generatedRegistration @live
+  @registration @generatedRegistration @live @createsAccount
   Scenario Outline: Registration with the "<namePrefix>" name prefix confirms the submitted name and email
     And unique registration details are generated with prefix "<namePrefix>"
     And the reader opens the registration test site homepage

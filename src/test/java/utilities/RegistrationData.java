@@ -19,7 +19,17 @@ public record RegistrationData(String email, String screenName, String password)
         byte[] randomBytes = new byte[18];
         RANDOM.nextBytes(randomBytes);
         String password = Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes) + "Aa1!";
-        return new RegistrationData("reader." + id + "@example.test", prefix + id, password);
+        String template = System.getenv("OL_REGISTRATION_EMAIL_TEMPLATE");
+        String email;
+        if (template == null || template.isBlank()) {
+            email = "reader." + id + "@example.test";
+        } else {
+            if (!template.contains("{id}")) {
+                throw new IllegalStateException("OL_REGISTRATION_EMAIL_TEMPLATE must contain {id}");
+            }
+            email = template.replace("{id}", id);
+        }
+        return new RegistrationData(email, prefix + id, password);
     }
 
     @Override

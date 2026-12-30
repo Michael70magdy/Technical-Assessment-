@@ -33,9 +33,22 @@ jobs:
       - name: Run unattended UI suite
         id: tests
         shell: bash
+        env:
+          OL_EMAIL: ${{ secrets.OL_EMAIL }}
+          OL_PASSWORD: ${{ secrets.OL_PASSWORD }}
+          OL_SCREEN_NAME: ${{ secrets.OL_SCREEN_NAME }}
+          OL_REGISTRATION_EMAIL_TEMPLATE: ${{ secrets.OL_REGISTRATION_EMAIL_TEMPLATE }}
         run: |
           set -o pipefail
-          mvn -B -ntp test -DfailIfNoTests=true -Dheadless=true '-Dcucumber.filter.tags=not @live' 2>&1 | tee target/ci-test.log
+          if [ -z "$OL_EMAIL" ] || [ -z "$OL_PASSWORD" ] || [ -z "$OL_SCREEN_NAME" ]; then
+            echo "Configure OL_EMAIL, OL_PASSWORD and OL_SCREEN_NAME repository secrets for the full UI suite."
+            exit 1
+          fi
+          if [[ "$OL_REGISTRATION_EMAIL_TEMPLATE" != *'{id}'* ]]; then
+            echo "Configure OL_REGISTRATION_EMAIL_TEMPLATE with an approved mailbox template containing {id}."
+            exit 1
+          fi
+          mvn -B -ntp test -DfailIfNoTests=true -Dheadless=true 2>&1 | tee target/ci-test.log
 
       - name: Generate Allure HTML report
         id: report

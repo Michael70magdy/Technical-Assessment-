@@ -1,60 +1,57 @@
 package utilities;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
+import org.openqa.selenium.NoSuchFrameException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.events.WebDriverListener;
-
-import java.lang.reflect.Method;
-import java.time.Duration;
-import java.util.Set;
 
 public class AdPopupHandler implements WebDriverListener {
     private final WebDriver browser;
     private final By closeAd = By.cssSelector(TestConfig.property("ad.close.css"));
     private final By adFrames = By.cssSelector(TestConfig.property("ad.frame.css"));
     private final By closeInFrame = By.cssSelector(TestConfig.property("ad.frame.close.css"));
-    private long nextCheck;
 
     public AdPopupHandler(WebDriver browser) {
         this.browser = browser;
     }
 
     @Override
-    public void beforeAnyCall(Object target, Method method, Object[] args) {
-        checkAds();
+    public void afterGet(WebDriver driver, String url) {
+        closeAdIfExists();
     }
 
     @Override
-    public void afterGet(WebDriver driver, String url) {
-        nextCheck = 0;
-        checkAds();
+    public void afterFindElement(WebDriver driver, By locator, WebElement result) {
+        closeAdIfExists();
     }
 
-    private void checkAds() {
-        long now = System.nanoTime();
-        if (now < nextCheck) return;
-        nextCheck = now + Duration.ofSeconds(1).toNanos();
+    @Override
+    public void afterFindElements(WebDriver driver, By locator, java.util.List<WebElement> result) {
+        closeAdIfExists();
+    }
+
+    private void closeAdIfExists() {
         try {
-            if (closeFirst(closeAd)) return;
-            String activeTag = browser.switchTo().activeElement().getTagName();
-            if (Set.of("input", "textarea", "select").contains(activeTag)) return;
+            if (clickVisibleCloseButton(closeAd)) return;
+
             for (WebElement frame : browser.findElements(adFrames)) {
                 if (!frame.isDisplayed()) continue;
+                browser.switchTo().frame(frame);
                 try {
-                    browser.switchTo().frame(frame);
-                    closeFirst(closeInFrame);
+                    if (clickVisibleCloseButton(closeInFrame)) return;
                 } finally {
                     browser.switchTo().defaultContent();
                 }
             }
-        } catch (WebDriverException ignored) {
-            // An ad may disappear while Selenium is checking it.
+        } catch (StaleElementReferenceException | NoSuchFrameException | ElementClickInterceptedException ignored) {
+            // Ads can disappear or move while Selenium checks them.
         }
     }
 
-    private boolean closeFirst(By locator) {
+    private boolean clickVisibleCloseButton(By locator) {
         for (WebElement button : browser.findElements(locator)) {
             if (button.isDisplayed() && button.isEnabled()) {
                 button.click();

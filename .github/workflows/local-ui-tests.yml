@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          mvn -B -ntp test -DfailIfNoTests=true -Dheadless=true -Dtest.site=local 2>&1 | tee target/ci-test.log
+          mvn -B -ntp test -DfailIfNoTests=true -Dheadless=true '-Dcucumber.filter.tags=not @live' 2>&1 | tee target/ci-test.log
 
       - name: Generate Allure HTML report
         id: report

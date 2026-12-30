@@ -30,7 +30,9 @@ To save HTML, use `allure generate target/allure-results --clean -o target/allur
 
 ## GitHub Actions
 
-[Java Selenium CI](.github/workflows/local-ui-tests.yml) runs on pushes, pull requests and manual dispatch. It installs Java 22, builds with Maven and runs public UI checks in headless Chrome. The default CI excludes `@live` scenarios because it has no account credentials. Open Library and network access are required.
+[Java Selenium CI](.github/workflows/local-ui-tests.yml) runs on pushes, pull requests and manual dispatch. It installs Java 22, builds with Maven and runs Login, Signup and Lists in headless Chrome. Set repository Actions secrets `OL_EMAIL`, `OL_PASSWORD` and `OL_SCREEN_NAME` to a dedicated activated Open Library test account. Lists scenarios create and edit real QA lists, which may need cleanup. The workflow fails clearly if credentials are missing, including on fork pull requests. Open Library and network access are required.
+
+CI excludes only `@createsAccount` to avoid creating new accounts and sending verification email on each push. Lists and authenticated login scenarios remain enabled.
 
 The job publishes available reports, logs and failure screenshots even if tests fail. The job summary shows execution status. Download the standalone Allure HTML artifact, extract the ZIP and open `index.html`.
 

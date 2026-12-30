@@ -33,9 +33,17 @@ jobs:
       - name: Run unattended UI suite
         id: tests
         shell: bash
+        env:
+          OL_EMAIL: ${{ secrets.OL_EMAIL }}
+          OL_PASSWORD: ${{ secrets.OL_PASSWORD }}
+          OL_SCREEN_NAME: ${{ secrets.OL_SCREEN_NAME }}
         run: |
           set -o pipefail
-          mvn -B -ntp test -DfailIfNoTests=true -Dheadless=true '-Dcucumber.filter.tags=not @live' 2>&1 | tee target/ci-test.log
+          if [ -z "$OL_EMAIL" ] || [ -z "$OL_PASSWORD" ] || [ -z "$OL_SCREEN_NAME" ]; then
+            echo "Set OL_EMAIL, OL_PASSWORD and OL_SCREEN_NAME to run the authenticated Lists and Login scenarios."
+            exit 1
+          fi
+          mvn -B -ntp test -DfailIfNoTests=true -Dheadless=true '-Dcucumber.filter.tags=not @createsAccount' 2>&1 | tee target/ci-test.log
 
       - name: Generate Allure HTML report
         id: report

@@ -31,7 +31,7 @@ The artifact is produced when Allure results are available, including after fail
 
 ### Coverage
 
-CI executes all scenarios except those tagged `@live`. Registration and personal-list scenarios use local simulations by default. These tests check the automation and simulated UI behavior. They do not establish that the public Open Library service behaves identically. Live login and signup UI scenarios are excluded because they require external connectivity and, for account access, an activated test account. Live list selectors remain unverified.
+CI executes all scenarios except those tagged `@live`. CI uses local simulations for registration and personal lists. These tests check the automation and simulated UI behavior. They do not establish that the public Open Library service behaves identically. Live login and signup UI scenarios are excluded because they require external connectivity and, for account access, an activated test account. Live list selectors remain unverified.
 
 For an intentional live run, follow [the test engineering guide](docs/test-engineering.md). Live registration can create real accounts and send email. Live list testing can create a real list requiring cleanup.
 
@@ -40,7 +40,7 @@ For an intentional live run, follow [the test engineering guide](docs/test-engin
 Install JDK 22, Maven and Chrome. Selenium Manager resolves the matching driver when needed.
 
 ```powershell
-mvn test "-Dheadless=true" "-Dcucumber.filter.tags=not @live"
+mvn test "-Dheadless=true" "-Dlists.live=false" "-Dcucumber.filter.tags=not @live"
 mvn allure:report
 ```
 
@@ -58,10 +58,10 @@ Run the login feature in IntelliJ with the activated test account configured. Th
 
 ## Account list access
 
-List scenarios sign in from the homepage, open My Books and follow All lists. To check access on the live site without creating or changing lists, run
+The list feature Background signs in from the homepage before every scenario, opens My Books and follows All lists. IntelliJ uses the configured live account by default. Live create and edit scenarios create a real QA list that may be public and may require cleanup. Use a dedicated test account. To check access on the live site without creating or changing lists, run
 
 ```powershell
 mvn test "-Dheadless=true" "-Dlists.live=true" "-Dcucumber.filter.tags=@listAccess"
 ```
 
-The default CI run uses the local list simulation. Other live list scenarios can create or modify lists on the configured account.
+The default CI run sets `-Dlists.live=false` to use the local list simulation. Set the same option in IntelliJ VM options for local simulation.

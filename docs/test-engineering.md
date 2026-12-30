@@ -22,7 +22,7 @@ Likelihood is a qualitative estimate of exposure to failure, based on workflow c
 | Generated registration confirmation matches submitted details | Positive | Local simulation by default, live opt-in |
 | Activated reader signs in and opens My Books | Positive | Live account required |
 | Create list, add second book, remove it and preserve first | Positive and persistence validation | Local simulation by default, experimental live opt-in |
-| Empty list name | Negative | Local simulation by default |
+| Empty list name | Negative | Live by default in IntelliJ, local simulation in CI |
 | Malformed signup email | Negative | Local simulation by default |
 | Empty login form | Negative | Live UI |
 | Password visibility and signup-to-login navigation | UI validation | Live UI |
@@ -41,7 +41,7 @@ Registration generates unique synthetic details. The local fixture displays a co
 
 ## 5. Selection, assumptions and limitations
 
-The selected workflows exercise the highest-value reader outcomes and common input errors. Local fixtures provide repeatable UI checks of our automation and simulated behavior. They do not prove that Open Library implements the same behavior. The list live selectors and navigation have not been verified against the real site. Live runs require network access and a dedicated activated account. A live list run creates a real uniquely named QA list that may need manual cleanup. A live registration creates an account and may send email. Use an approved test account and address.
+The selected workflows exercise the highest-value reader outcomes and common input errors. Local fixtures provide repeatable UI checks of our automation and simulated behavior. They do not prove that Open Library implements the same behavior. Live account-list navigation was verified. Live list creation and editing selectors remain unverified. Live runs require network access and a dedicated activated account. A live list run creates a real uniquely named QA list that may need manual cleanup. A live registration creates an account and may send email. Use an approved test account and address.
 
 Actual email receipt, activation-link completion, duplicate accounts, server-side validation, permissions between accounts, parallel edits, accessibility, performance and browser compatibility remain outside automated coverage. Check activation manually with a test mailbox. Public pages were reachable during the latest review. See [live review](live-review.md) for results and remaining limitations.
 
@@ -50,7 +50,7 @@ Actual email receipt, activation-link completion, duplicate accounts, server-sid
 Use JDK 22, Maven and Chrome. In IntelliJ, run `RunCucumberTest` with the desired Cucumber tag filter. From a terminal:
 
 ```powershell
-mvn test "-Dheadless=true" "-Dcucumber.filter.tags=@generatedRegistration or @personalLists"
+mvn test "-Dheadless=true" "-Dlists.live=false" "-Dcucumber.filter.tags=@generatedRegistration or @personalLists"
 mvn test "-Dheadless=true" "-Dcucumber.filter.tags=@personalLists" "-Dlists.live=true"
 mvn test "-Dheadless=true" "-Dcucumber.filter.tags=@generatedRegistration" "-Dregistration.live=true"
 mvn test "-Dheadless=true" "-Dcucumber.filter.tags=not @generatedRegistration and not @personalLists"

@@ -16,7 +16,7 @@ public class ListsFixture {
     public static final String FIRST = "Pride and Prejudice";
     public static final String SECOND = "Frankenstein";
 
-    public boolean live() { return Boolean.getBoolean("lists.live"); }
+    public boolean live() { return Boolean.parseBoolean(System.getProperty("lists.live", "true")); }
     public void start() {
         if (live()) return;
         try {

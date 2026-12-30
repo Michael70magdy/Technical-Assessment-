@@ -21,7 +21,7 @@ Likelihood is a qualitative estimate of exposure to failure, based on workflow c
 | --- | --- | --- |
 | Generated registration confirmation matches submitted details | Positive | Local simulation by default, live opt-in |
 | Activated reader signs in and opens My Books | Positive | Live account required |
-| Create list, add second book, remove it and preserve first | Positive and persistence validation | Local simulation by default, experimental live opt-in |
+| Create a list with two books, remove one and preserve the other | Positive and persistence validation | Local simulation by default, experimental live opt-in |
 | Empty list name | Negative | Live by default in IntelliJ, local simulation in CI |
 | Malformed signup email | Negative | Local simulation by default |
 | Empty login form | Negative | Live UI |
@@ -37,7 +37,7 @@ High priority goes to successful account access and preservation of list content
 
 Cucumber describes behavior in features under `src/test/java/tests`. Java step definitions call page objects under `pages`. Selenium explicit waits and scrolling are in `utilities`. JUnit Platform runs Cucumber and Allure records results. Root `resources` is configured as a Maven test resource.
 
-Registration generates unique synthetic details. The local fixture displays a confirmation based on submitted values. The personal-list scenario uses a unique list name and two known book titles, then checks both titles after adding and the remaining title after removal. The page reloads after saving to check persistence. A separate scenario checks required-name feedback. Browser validation checks do not establish server-side validation.
+Registration generates unique synthetic details. The local fixture displays a confirmation based on submitted values. The personal-list scenario creates a uniquely named list with two known books, verifies both were saved, then checks that removing one preserves the other. The page reloads after saving to check persistence. A separate scenario checks required-name feedback. Browser validation checks do not establish server-side validation.
 
 ## 5. Selection, assumptions and limitations
 

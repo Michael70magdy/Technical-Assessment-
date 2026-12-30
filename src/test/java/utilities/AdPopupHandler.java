@@ -1,6 +1,7 @@
 package utilities;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
@@ -47,6 +48,11 @@ public class AdPopupHandler implements WebDriverListener {
         nextCheck = now + CHECK_INTERVAL.toNanos();
         try {
             closeFirstVisible(AD_CLOSE);
+            // Switching frames can blur an active field and cancel its autocomplete.
+            Object editing = ((JavascriptExecutor) browser).executeScript(
+                    "const e = document.activeElement; return !!e && " +
+                    "(e.matches('input, textarea, select') || e.isContentEditable);");
+            if (Boolean.TRUE.equals(editing)) return;
             for (WebElement frame : browser.findElements(AD_FRAMES)) {
                 if (!frame.isDisplayed()) continue;
                 try {

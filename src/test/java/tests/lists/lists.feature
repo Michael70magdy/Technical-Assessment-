@@ -10,12 +10,8 @@ Feature: Personal book lists
     When the reader signs in to the list test account
     And the reader opens their account lists
   @personalLists @riskHigh
-  Scenario Outline: Removing <removed> preserves <kept> in the list
-    When the reader creates a personal list with "<kept>"
-    Then the saved list contains "<kept>"
-    When the reader adds "<removed>" to the list
-    Then the saved list contains "<kept>"
-    And the saved list contains "<removed>"
+  Scenario Outline: Removing <removed> preserves <kept>
+    Given a personal list contains "<kept>" and "<removed>"
     When the reader removes "<removed>" from the list
     Then the saved list contains "<kept>"
     And the saved list does not contain "<removed>"

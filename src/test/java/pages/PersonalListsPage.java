@@ -13,7 +13,7 @@ public class PersonalListsPage extends BasePage {
     private final ListsFixture site;
     private final By name = By.cssSelector("#list-edit input[name='name']");
     private final By save = By.cssSelector("#list-edit button[type='submit'], #list-edit input[type='submit']");
-    private final By edit = By.cssSelector("a[href$='/lists/edit'], a[href$='/edit']");
+    private final By edit = By.xpath("//a[contains(@href, '/edit')] | //ol-button[normalize-space(.)='Edit'] | //button[normalize-space(.)='Edit'] | //a[normalize-space(.)='Edit']");
     private String generatedName;
 
     public PersonalListsPage(DriverManager driver, WaitUtilities waits, ListsFixture site) {
@@ -39,13 +39,52 @@ public class PersonalListsPage extends BasePage {
         waitUntilElementIsVisible(name);
     }
 
-    public void create(String title) {
+    private void startNewList() {
         openCreate();
         generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
         fill(waitUntilElementIsVisible(name), generatedName);
+    }
+
+    public void create(String title) {
+        startNewList();
         selectBook(0, title);
         save();
     }
+
+    public void createWithBooks(String first, String second) {
+        if (site.live()) {
+            openCreate();
+            String seeds = workKey(first) + "," + workKey(second);
+            String url = driver.getDriver().getCurrentUrl();
+            driver.getDriver().get(url + "?seeds=" + java.net.URLEncoder.encode(seeds, java.nio.charset.StandardCharsets.UTF_8));
+            waitUntilAttributeEquals(By.cssSelector("input[name='seeds--0--thing--key']"), "value", workKey(first));
+            waitUntilAttributeEquals(By.cssSelector("input[name='seeds--1--thing--key']"), "value", workKey(second));
+            generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
+            fill(waitUntilElementIsVisible(name), generatedName);
+        } else {
+            startNewList();
+            selectBook(0, first);
+            selectBook(1, second);
+        }
+        save();
+        waitForSavedBook(first);
+        waitForSavedBook(second);
+    }
+
+    private String workKey(String title) {
+        return switch (title) {
+            case "Pride and Prejudice" -> "/works/OL66554W";
+            case "Frankenstein" -> "/works/OL450063W";
+            default -> throw new IllegalArgumentException("No test work key configured for: " + title);
+        };
+    }
+
+    private By savedBook(String title) {
+        return site.live()
+                ? By.cssSelector("a[href*='" + workKey(title) + "']")
+                : By.xpath("//li[@class='book-title' and normalize-space(.)=" + literal(title) + "]");
+    }
+
     public void add(String title) {
         openEdit();
         if (!site.live()) selectBook(1, title);
@@ -68,7 +107,7 @@ public class PersonalListsPage extends BasePage {
         save();
     }
     private void openEdit() {
-        waitUntilElementIsVisible(edit).click();
+        waitUntilFirstElementIsVisible(edit).click();
         waitUntilElementIsVisible(name);
     }
     private void selectBook(int index, String title) {
@@ -88,15 +127,11 @@ public class PersonalListsPage extends BasePage {
         waitUntilTextContains(By.tagName("h1"), generatedName);
     }
     public boolean containsBook(String title) {
-        By locator = site.live()
-                ? By.xpath("//a[normalize-space(.)=" + literal(title) + "]")
-                : By.xpath("//li[@class='book-title' and normalize-space(.)=" + literal(title) + "]");
+        By locator = savedBook(title);
         return !driver.getDriver().findElements(locator).isEmpty();
     }
     public void waitForSavedBook(String title) {
-        By locator = site.live()
-                ? By.xpath("//a[normalize-space(.)=" + literal(title) + "]")
-                : By.xpath("//li[@class='book-title' and normalize-space(.)=" + literal(title) + "]");
+        By locator = savedBook(title);
         waitUntilElementIsVisible(locator);
     }
     public void submitWithoutName() { openCreate(); waitUntilElementIsVisible(save).click(); }

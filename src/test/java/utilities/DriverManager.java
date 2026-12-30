@@ -24,6 +24,9 @@ public class DriverManager {
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(45));
         try {
             driver.manage().window().maximize();
+            if (Boolean.getBoolean("headless")) {
+                driver.manage().window().setSize(new org.openqa.selenium.Dimension(1440, 1000));
+            }
         } catch (WebDriverException e) {
             // Some headless environments do not support maximizing.
             driver.manage().window().setSize(new org.openqa.selenium.Dimension(1440, 1000));

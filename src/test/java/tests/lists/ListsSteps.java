@@ -48,4 +48,10 @@ public class ListsSteps {
     public void verifyAccountLists(String section) {
         assertTrue(lists.accountListsVisible(section), "The signed-in reader's lists should be visible");
     }
+
+    @Given("a personal list contains {string} and {string}")
+    public void existingList(String first, String second) {
+        lists.createWithBooks(first, second);
+        addedBook = second;
+    }
 }

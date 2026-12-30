@@ -68,9 +68,20 @@ public class PersonalListsPage extends BasePage {
     }
 
     public void create(String title) {
-        startNewList();
-        selectBook(0, title);
+        if (site.live()) {
+            openCreate();
+            String url = driver.getDriver().getCurrentUrl();
+            String seed = java.net.URLEncoder.encode(workKey(title), java.nio.charset.StandardCharsets.UTF_8);
+            driver.getDriver().get(url + "?seeds=" + seed);
+            waitUntilAttributeEquals(firstSeed, "value", workKey(title));
+            generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
+            fill(waitUntilElementIsVisible(name), generatedName);
+        } else {
+            startNewList();
+            selectBook(0, title);
+        }
         save();
+        waitForSavedBook(title);
     }
 
     public void createWithBooks(String first, String second) {
@@ -129,6 +140,7 @@ public class PersonalListsPage extends BasePage {
         openEdit();
         if (!site.live()) selectBook(1, title);
         else {
+            waitForDocumentComplete();
             waitUntilElementIsVisible(addBook).click();
             selectBook(1, title);
         }

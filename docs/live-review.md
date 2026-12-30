@@ -13,7 +13,7 @@ The public Open Library pages were reachable during this review. Browser runs us
 | Activated reader sign-in and account name | Passed live | The supplied test account signed in and the displayed name and profile URL matched. |
 | Open account lists | Passed live | Signed in from the homepage and followed the account lists link. |
 | Create and remove books | Passed live | Both removal examples created a list, confirmed removal of the selected book and checked the remaining book. Live runs create QA lists that remain on the test account. |
-| Add a book to an existing list | Local only | Live behavior remains unverified. |
+| Add a book to an existing list | Passed live | The addition and combined add/remove scenarios checked the saved book titles. |
 | Empty list name | Local only | Live form behavior remains unverified. |
 
 The CI suite uses local simulations for registration and lists. Live results above apply only to the explicitly executed public UI scenarios. No live account was created or modified during this review.

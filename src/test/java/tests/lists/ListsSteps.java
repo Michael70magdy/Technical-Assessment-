@@ -46,6 +46,16 @@ public class ListsSteps {
         lists.openAccountLists();
     }
 
+    @And("the reader creates a personal list with {string}")
+    public void createSingleBookList(String title) {
+        lists.create(title);
+    }
+
+    @And("the reader adds {string} to the list")
+    public void add(String title) {
+        lists.add(title);
+    }
+
     @And("the reader creates a personal list containing {string} and {string}")
     public void createList(String kept, String removed) {
         lists.createWithBooks(kept, removed);

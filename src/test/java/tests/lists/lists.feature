@@ -3,10 +3,9 @@ Feature: Personal book lists
   I want to manage a personal list
   So that I can keep track of books
 
-  # IntelliJ uses the configured live account by default. CI sets -Dlists.live=false.
 
   @personalLists @riskHigh
-  Scenario Outline: Removing "<removed>" from a saved personal list leaves "<kept>" on the list
+  Scenario Outline: Removing "<removed>" from a personal list preserves "<kept>"
     And the reader opens the list test site homepage
     And the reader follows the homepage login link
     And the reader enters the list test account email
@@ -15,6 +14,8 @@ Feature: Personal book lists
     And the reader opens My Books for the list test account
     And the reader follows the account lists link
     And the reader creates a personal list containing "<kept>" and "<removed>"
+    When the saved list contains "<kept>"
+    When the saved list contains "<removed>"
     And the reader removes "<removed>" from the list
     When the saved list contains "<kept>"
     When the saved list does not contain "<removed>"
@@ -25,6 +26,52 @@ Feature: Personal book lists
       | kept                | removed             |
       | Pride and Prejudice | Frankenstein        |
       | Frankenstein        | Pride and Prejudice |
+
+  @personalLists @riskHigh
+  Scenario Outline: Adding "<added>" to a personal list preserves "<existing>"
+    And the reader opens the list test site homepage
+    And the reader follows the homepage login link
+    And the reader enters the list test account email
+    And the reader enters the list test account password
+    And the reader submits the login form
+    And the reader opens My Books for the list test account
+    And the reader follows the account lists link
+    And the reader creates a personal list with "<existing>"
+    When the saved list contains "<existing>"
+    When the saved list does not contain "<added>"
+    And the reader adds "<added>" to the list
+    When the saved list contains "<existing>"
+    When the saved list contains "<added>"
+    And the reader logs out if signed in
+    And the browser is closed
+
+    Examples:
+      | existing            | added        |
+      | Pride and Prejudice | Frankenstein |
+
+  @personalLists @riskHigh
+  Scenario Outline: Adding then removing "<temporary>" leaves "<existing>" on the list
+    And the reader opens the list test site homepage
+    And the reader follows the homepage login link
+    And the reader enters the list test account email
+    And the reader enters the list test account password
+    And the reader submits the login form
+    And the reader opens My Books for the list test account
+    And the reader follows the account lists link
+    And the reader creates a personal list with "<existing>"
+    When the saved list contains "<existing>"
+    When the saved list does not contain "<temporary>"
+    And the reader adds "<temporary>" to the list
+    When the saved list contains "<temporary>"
+    And the reader removes "<temporary>" from the list
+    When the saved list contains "<existing>"
+    When the saved list does not contain "<temporary>"
+    And the reader logs out if signed in
+    And the browser is closed
+
+    Examples:
+      | existing            | temporary    |
+      | Pride and Prejudice | Frankenstein |
 
   @personalLists @riskMedium
   Scenario Outline: Submitting a new personal list without a <field> marks the field invalid

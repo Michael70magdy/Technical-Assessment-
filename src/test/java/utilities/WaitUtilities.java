@@ -117,7 +117,14 @@ public class WaitUtilities {
     }
 
     public void waitUntilNoVisibleElements(By locator) {
-        waitFor().until(driver -> driver.findElements(locator).stream().noneMatch(WebElement::isDisplayed));
+        waitFor().until(driver -> {
+            try {
+                return driver.findElements(locator).stream().noneMatch(WebElement::isDisplayed);
+            } catch (org.openqa.selenium.StaleElementReferenceException e) {
+                // The list can re-render while a book is being removed.
+                return false;
+            }
+        });
     }
 
     public void waitUntilElementIsAbsent(By locator) {

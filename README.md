@@ -73,3 +73,15 @@ Chrome starts maximized. Headless runs use a 1440 × 1000 fallback size. The Sel
 ## Scenario step format
 
 All feature actions use `And` and validation steps use `When`, following the requested project convention. Each scenario ends with `And the reader logs out if signed in` followed by `And the browser is closed`. Scenarios that never sign in skip logout. If a scenario fails before cleanup, the browser hook captures a screenshot and attempts logout and closure.
+
+## Run signup with TestNG
+
+The root `testng.xml` runs the `runners.CucumberTestNgRunner` class. The runner selects `tests/signup/signup.feature` through its Cucumber options.
+
+In IntelliJ, right-click `testng.xml` and select Run. To run it with Maven from the project root
+
+~~~powershell
+mvn test -Ptestng "-Dheadless=true"
+~~~
+
+Generated signup cases use the local fixture by default. The regular `mvn test` command and GitHub Actions continue to use the existing JUnit runner. TestNG runs also produce Allure results in `target/allure-results`.

@@ -7,6 +7,7 @@ import java.util.Properties;
 
 public final class TestConfig {
     private static final Properties PROPERTIES = load();
+    private static final ThreadLocal<String> LOCAL_URL = new ThreadLocal<>();
 
     private TestConfig() {
     }
@@ -18,8 +19,10 @@ public final class TestConfig {
             }
             Properties properties = new Properties();
             properties.load(input);
-            try (InputStream local = TestConfig.class.getResourceAsStream("/config.local.properties")) {
-                if (local != null) properties.load(local);
+            if ("live".equalsIgnoreCase(System.getProperty("test.site", properties.getProperty("test.site", "local")))) {
+                try (InputStream local = TestConfig.class.getResourceAsStream("/config.local.properties")) {
+                    if (local != null) properties.load(local);
+                }
             }
             return properties;
         } catch (IOException e) {
@@ -28,8 +31,24 @@ public final class TestConfig {
     }
 
     public static String baseUrl() {
+        if (useLocalSite()) {
+            String url = LOCAL_URL.get();
+            if (url == null) throw new IllegalStateException("Local test site has not started");
+            return url;
+        }
         return System.getProperty("baseUrl", "https://openlibrary.org").replaceAll("/+$", "");
     }
+
+    public static boolean useLocalSite() {
+        String mode = System.getProperty("test.site", PROPERTIES.getProperty("test.site", "local"));
+        if (!mode.equalsIgnoreCase("local") && !mode.equalsIgnoreCase("live")) {
+            throw new IllegalStateException("test.site must be local or live");
+        }
+        return mode.equalsIgnoreCase("local");
+    }
+
+    public static void setLocalUrl(String url) { LOCAL_URL.set(url); }
+    public static void clearLocalUrl() { LOCAL_URL.remove(); }
 
     public static Duration waitTimeout() {
         long seconds = Long.parseLong(System.getProperty("wait.seconds", "20"));
@@ -51,7 +70,7 @@ public final class TestConfig {
         if (!"defaultAccount".equalsIgnoreCase(alias)) {
             throw new IllegalArgumentException("Only defaultAccount is configured");
         }
-        String value = System.getenv("OL_SCREEN_NAME");
+        String value = useLocalSite() ? null : System.getenv("OL_SCREEN_NAME");
         if (value == null || value.isBlank()) {
             value = PROPERTIES.getProperty("account.defaultaccount.screenname");
         }
@@ -67,7 +86,7 @@ public final class TestConfig {
         }
         String key = "account.defaultaccount." + field;
         String environmentVariable = field.equals("email") ? "OL_EMAIL" : "OL_PASSWORD";
-        String environmentValue = System.getenv(environmentVariable);
+        String environmentValue = useLocalSite() ? null : System.getenv(environmentVariable);
         if (environmentValue != null && !environmentValue.isBlank()) {
             return environmentValue;
         }
@@ -75,7 +94,7 @@ public final class TestConfig {
         if (value == null || value.isBlank()) {
             throw new IllegalStateException("Set " + key + " in resources/config.properties");
         }
-        if ("reader@example.com".equals(value) || "example-password".equals(value)) {
+        if (!useLocalSite() && ("reader@example.com".equals(value) || "example-password".equals(value))) {
             throw new IllegalStateException(
                     "Replace the sample account values in resources/config.properties " +
                     "with an activated Open Library test account, or set OL_EMAIL and OL_PASSWORD");

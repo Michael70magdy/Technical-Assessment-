@@ -1,10 +1,12 @@
 # Open Library Java UI Automation
 
-Java 22, Maven, Selenium, Cucumber, JUnit Platform, TestNG and Allure tests for Open Library reader journeys. Open the project as a Maven project in IntelliJ IDEA. Tests start at https://openlibrary.org/ by default.
+Java 22, Maven, Selenium, Cucumber, JUnit Platform, TestNG and Allure tests for Open Library reader journeys. Open the project as a Maven project in IntelliJ IDEA. Tests use a local simulation by default.
 
 ## Setup
 
-Install JDK 22, Maven and Chrome. Selenium Manager resolves the matching driver. Set the default activated test account in the ignored `resources/config.local.properties` using `account.defaultaccount.email`, `account.defaultaccount.password` and `account.defaultaccount.screenname`. Alternatively, set `OL_EMAIL` and `OL_PASSWORD` for the first two values. Keep credentials out of Git.
+Install JDK 22, Maven and Chrome. Selenium Manager resolves the matching driver. Edit the dummy `account.defaultaccount.email`, `account.defaultaccount.password` and `account.defaultaccount.screenname` values in `resources/config.properties` for local tests. These values do not access Open Library.
+
+To test the real site intentionally, set `-Dtest.site=live` and configure a dedicated activated account in the ignored `resources/config.local.properties` or through `OL_EMAIL`, `OL_PASSWORD` and `OL_SCREEN_NAME`. Keep real credentials out of Git. Live registration can create accounts and send email, and live list tests modify the account.
 
 ## Run tests
 
@@ -16,19 +18,19 @@ Run `testng.xml` in IntelliJ to execute the feature selected by `runners.Cucumbe
 mvn test -Ptestng "-Dheadless=true"
 ~~~
 
-For the JUnit Platform suite, use a tag filter to run public UI checks without creating accounts or lists.
+Run the full JUnit Platform suite locally with all three modules.
 
 ~~~powershell
-mvn test "-Dheadless=true" "-Dcucumber.filter.tags=not @live"
+mvn test "-Dheadless=true" "-Dtest.site=local"
 ~~~
 
-Run the live Lists feature with the configured activated account
+Run only the local Lists feature
 
 ~~~powershell
 mvn test "-Dheadless=true" "-Dcucumber.filter.tags=@personalLists"
 ~~~
 
-The `@live` tag identifies scenarios requiring an account or capable of creating real data. Running registration confirmation can create an account and send email. List scenarios create real QA lists that may need cleanup. Use a dedicated test account and an approved email address. An unfiltered run includes these scenarios.
+The `@live` tag identifies scenarios that require an account or can change data when `test.site=live` is selected. In local mode, registration and lists are simulated and no email is sent.
 
 Generate the Allure report with `mvn allure:report`. Results are written to `target/allure-results`.
 
@@ -40,9 +42,9 @@ For a standalone HTML file on Windows, use the bundled CLI after it has been ins
 
 ## GitHub Actions
 
-[Java Selenium CI](.github/workflows/local-ui-tests.yml) runs on pushes, pull requests and manual dispatch. It checks out the source, installs Java 22, builds with Maven and runs every Login, Signup and Lists scenario in headless Chrome. Set repository secrets under **Settings → Secrets and variables → Actions**. Use `OL_EMAIL`, `OL_PASSWORD` and `OL_SCREEN_NAME` for a dedicated activated Open Library test account. Set `OL_REGISTRATION_EMAIL_TEMPLATE` to an approved mailbox template containing `{id}`, for example `testmail+{id}@your-domain.com` if your mailbox supports aliases. The workflow fails clearly when required secrets are unavailable, including on fork pull requests. The public site and network must be available.
+[Java Selenium CI](.github/workflows/local-ui-tests.yml) runs on pushes, pull requests and manual dispatch. It checks out the source, installs Java 22, builds with Maven and runs every Login, Signup and Lists scenario in headless Chrome against the local simulation. No GitHub Secrets or Open Library account are required.
 
-The full suite can create real accounts, send verification emails and create QA lists on the configured account on every run. Use dedicated test data and an approved mailbox. List cleanup may be needed.
+The simulation checks the browser automation and its assertions. It does not verify the behavior of the public Open Library service.
 
 The job publishes available reports, logs and failure screenshots even if tests fail. The job summary shows the execution status. Download the standalone Allure HTML artifact from the completed run, extract the ZIP and open `index.html`.
 

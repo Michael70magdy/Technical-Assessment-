@@ -1,6 +1,6 @@
 package tests.signup;
 
-import fixtures.SignupFixture;
+import utilities.TestConfig;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.When;
 import pages.HomePage;
@@ -11,13 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class SignupSteps {
     private final SignupPage signup;
     private final HomePage home;
-    private final SignupFixture fixture;
     private RegistrationData registration;
 
-    public SignupSteps(SignupPage signup, HomePage home, SignupFixture fixture) {
+    public SignupSteps(SignupPage signup, HomePage home) {
         this.signup = signup;
         this.home = home;
-        this.fixture = fixture;
     }
 
     @And("unique registration details are generated")
@@ -32,7 +30,7 @@ public class SignupSteps {
 
     @And("the reader opens the registration test site homepage")
     public void openHomepage() {
-        home.open(fixture.baseUrl());
+        home.open(TestConfig.baseUrl());
     }
 
     @And("the reader follows the homepage sign-up link")

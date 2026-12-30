@@ -1,4 +1,3 @@
-@live
 Feature: Open Library login
   As a reader
   I want to sign in
@@ -29,6 +28,7 @@ Feature: Open Library login
       | email    |
       | password |
 
+  @live
   Scenario Outline: Signing in with "<userAccount>" displays the expected account name "<userName>"
     And an activated Open Library test account "<userAccount>" is configured
     And the reader opens the Open Library homepage

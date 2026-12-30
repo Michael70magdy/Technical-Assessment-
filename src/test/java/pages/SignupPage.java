@@ -1,15 +1,14 @@
 package pages;
 
-import fixtures.SignupFixture;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import utilities.DriverManager;
 import utilities.RegistrationData;
+import utilities.TestConfig;
 import utilities.WaitUtilities;
 
 public class SignupPage extends BasePage {
     private final DriverManager driverManager;
-    private final SignupFixture fixture;
     private final HomePage home;
 
     private final By email = By.cssSelector("#register input[name='email'], #register input[type='email']");
@@ -25,15 +24,14 @@ public class SignupPage extends BasePage {
     private final By confirmationMessage = By.tagName("body");
     private final By invalidEmail = By.cssSelector("#register input[type='email']:invalid");
 
-    public SignupPage(DriverManager driverManager, WaitUtilities waits, SignupFixture fixture, HomePage home) {
+    public SignupPage(DriverManager driverManager, WaitUtilities waits, HomePage home) {
         super(waits);
         this.driverManager = driverManager;
-        this.fixture = fixture;
         this.home = home;
     }
 
     public void open() {
-        home.open(fixture.baseUrl());
+        home.open(TestConfig.baseUrl());
         home.openSignup();
         waitUntilElementIsVisible(email);
     }

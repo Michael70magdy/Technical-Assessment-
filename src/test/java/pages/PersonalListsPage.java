@@ -1,16 +1,14 @@
 package pages;
 
-import fixtures.ListsFixture;
+import utilities.TestConfig;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.Select;
 import utilities.DriverManager;
 import utilities.WaitUtilities;
 import java.util.UUID;
 
 public class PersonalListsPage extends BasePage {
     private final DriverManager driver;
-    private final ListsFixture site;
     private final By name = By.cssSelector("#list-edit input[name='name']");
     private final By invalidName = By.cssSelector("#list-edit input[name='name']:invalid");
     private final By save = By.cssSelector("#list-edit button[type='submit'], #list-edit input[type='submit']");
@@ -21,15 +19,11 @@ public class PersonalListsPage extends BasePage {
     private final By firstSeed = By.cssSelector("input[name='seeds--0--thing--key']");
     private final By secondSeed = By.cssSelector("input[name='seeds--1--thing--key']");
     private final By addBook = By.cssSelector(".mia__add");
-    private final By firstLocalBook = By.cssSelector("select[name='book0']");
-    private final By secondLocalBook = By.cssSelector("select[name='book1']");
-    private final By bookSearch = By.cssSelector("input[placeholder='Search for a book']");
+    private final By bookSearch = By.cssSelector("#list-edit input.ac-input__visible:not([type='hidden'])");
     private final By listTitle = By.tagName("h1");
 
     private final By livePride = By.cssSelector("a[href^='/works/OL66554W'], a[href^='https://openlibrary.org/works/OL66554W']");
     private final By liveFrankenstein = By.cssSelector("a[href^='/works/OL450063W'], a[href^='https://openlibrary.org/works/OL450063W']");
-    private final By localPride = By.xpath("//li[@class='book-title' and normalize-space(.)='Pride and Prejudice']");
-    private final By localFrankenstein = By.xpath("//li[@class='book-title' and normalize-space(.)='Frankenstein']");
     private final By prideSuggestion = By.xpath("//*[contains(@class,'ac_work') and contains(normalize-space(.),'Pride and Prejudice')]");
     private final By frankensteinSuggestion = By.xpath("//*[contains(@class,'ac_work') and contains(normalize-space(.),'Frankenstein')]");
     private final By removePride = By.xpath("//a[contains(@href,'/works/OL66554W')]/ancestor::*[.//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]][1]//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]");
@@ -37,12 +31,12 @@ public class PersonalListsPage extends BasePage {
 
     private String generatedName;
 
-    public PersonalListsPage(DriverManager driver, WaitUtilities waits, ListsFixture site) {
+    public PersonalListsPage(DriverManager driver, WaitUtilities waits) {
         super(waits);
-        this.driver = driver; this.site = site;
+        this.driver = driver;
     }
     public void openMyBooks() {
-        driver.getDriver().get(site.baseUrl() + "/account/books");
+        driver.getDriver().get(TestConfig.baseUrl() + "/account/books");
         waitUntilUrlContains("/books");
     }
 
@@ -61,44 +55,27 @@ public class PersonalListsPage extends BasePage {
         waitUntilElementIsVisible(name);
     }
 
-    private void startNewList() {
+    public void create(String title) {
         openCreate();
+        String url = driver.getDriver().getCurrentUrl();
+        String seed = java.net.URLEncoder.encode(workKey(title), java.nio.charset.StandardCharsets.UTF_8);
+        driver.getDriver().get(url + "?seeds=" + seed);
+        waitUntilAttributeEquals(firstSeed, "value", workKey(title));
         generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
         fill(waitUntilElementIsVisible(name), generatedName);
-    }
-
-    public void create(String title) {
-        if (site.live()) {
-            openCreate();
-            String url = driver.getDriver().getCurrentUrl();
-            String seed = java.net.URLEncoder.encode(workKey(title), java.nio.charset.StandardCharsets.UTF_8);
-            driver.getDriver().get(url + "?seeds=" + seed);
-            waitUntilAttributeEquals(firstSeed, "value", workKey(title));
-            generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
-            fill(waitUntilElementIsVisible(name), generatedName);
-        } else {
-            startNewList();
-            selectBook(0, title);
-        }
         save();
         waitForSavedBook(title);
     }
 
     public void createWithBooks(String first, String second) {
-        if (site.live()) {
-            openCreate();
-            String seeds = workKey(first) + "," + workKey(second);
-            String url = driver.getDriver().getCurrentUrl();
-            driver.getDriver().get(url + "?seeds=" + java.net.URLEncoder.encode(seeds, java.nio.charset.StandardCharsets.UTF_8));
-            waitUntilAttributeEquals(firstSeed, "value", workKey(first));
-            waitUntilAttributeEquals(secondSeed, "value", workKey(second));
-            generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
-            fill(waitUntilElementIsVisible(name), generatedName);
-        } else {
-            startNewList();
-            selectBook(0, first);
-            selectBook(1, second);
-        }
+        openCreate();
+        String seeds = workKey(first) + "," + workKey(second);
+        String url = driver.getDriver().getCurrentUrl();
+        driver.getDriver().get(url + "?seeds=" + java.net.URLEncoder.encode(seeds, java.nio.charset.StandardCharsets.UTF_8));
+        waitUntilAttributeEquals(firstSeed, "value", workKey(first));
+        waitUntilAttributeEquals(secondSeed, "value", workKey(second));
+        generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
+        fill(waitUntilElementIsVisible(name), generatedName);
         save();
         waitForSavedBook(first);
         waitForSavedBook(second);
@@ -114,8 +91,8 @@ public class PersonalListsPage extends BasePage {
 
     private By savedBook(String title) {
         return switch (title) {
-            case "Pride and Prejudice" -> site.live() ? livePride : localPride;
-            case "Frankenstein" -> site.live() ? liveFrankenstein : localFrankenstein;
+            case "Pride and Prejudice" -> livePride;
+            case "Frankenstein" -> liveFrankenstein;
             default -> throw new IllegalArgumentException("No book locator configured for: " + title);
         };
     }
@@ -138,22 +115,12 @@ public class PersonalListsPage extends BasePage {
 
     public void add(String title) {
         openEdit();
-        if (!site.live()) selectBook(1, title);
-        else {
-            waitForDocumentComplete();
-            waitUntilElementIsVisible(addBook).click();
-            selectBook(1, title);
-        }
+        waitForDocumentComplete();
+        openAdditionalBookField();
+        selectBook(title);
         save();
     }
     public void removeBook(String title) {
-        if (!site.live()) {
-            openEdit();
-            new Select(waitUntilElementIsVisible(secondLocalBook)).selectByValue("");
-            save();
-            return;
-        }
-
         waitForDocumentComplete();
         clickAfterScrolling(removeButton(title));
         waitForButtonInShadowRoots("Remove").click();
@@ -163,11 +130,30 @@ public class PersonalListsPage extends BasePage {
         waitUntilFirstElementIsVisible(edit).click();
         waitUntilElementIsVisible(name);
     }
-    private void selectBook(int index, String title) {
-        if (!site.live()) {
-            new Select(waitUntilElementIsVisible(index == 0 ? firstLocalBook : secondLocalBook)).selectByVisibleText(title);
-            return;
+    private void openAdditionalBookField() {
+        var browser = driver.getDriver();
+        waitForDocumentComplete();
+        // The page can finish loading before its autocomplete handler is attached.
+        // Retry only while there is no visible search field to avoid duplicate rows.
+        var deadline = java.time.Instant.now().plus(utilities.TestConfig.waitTimeout());
+        var nextClick = java.time.Instant.MIN;
+        while (java.time.Instant.now().isBefore(deadline)) {
+            if (browser.findElements(bookSearch).stream().anyMatch(WebElement::isDisplayed)) return;
+            if (!java.time.Instant.now().isBefore(nextClick)) {
+                waitUntilElementIsVisible(addBook).click();
+                nextClick = java.time.Instant.now().plusSeconds(3);
+            }
+            try {
+                new org.openqa.selenium.support.ui.WebDriverWait(browser, java.time.Duration.ofSeconds(2))
+                        .until(d -> d.findElements(bookSearch).stream().anyMatch(WebElement::isDisplayed));
+                return;
+            } catch (org.openqa.selenium.TimeoutException ignored) {
+                // The link may have been clicked before its handler was registered.
+            }
         }
+        throw new org.openqa.selenium.TimeoutException("Add another book did not open a visible search field");
+    }
+    private void selectBook(String title) {
         WebElement search = waitUntilLastElementIsVisible(bookSearch);
         fill(search, title);
         waitUntilElementIsVisible(bookSuggestion(title)).click();

@@ -3,7 +3,7 @@ Feature: Open Library registration
   I want to create an account
   So I can manage my personal books
 
-  @registration @generatedRegistration
+  @registration @generatedRegistration @live
   Scenario Outline: Registration with the "<namePrefix>" name prefix confirms the submitted name and email
     And unique registration details are generated with prefix "<namePrefix>"
     And the reader opens the registration test site homepage
@@ -25,7 +25,7 @@ Feature: Open Library registration
       | Reader     |
       | BookFan    |
 
-  @signupUi @live
+  @signupUi
   Scenario Outline: Toggling the sign-up password field changes its type to "<visibleType>" and back to "<hiddenType>"
     And the reader opens the registration test site homepage
     And the reader follows the homepage sign-up link
@@ -40,7 +40,7 @@ Feature: Open Library registration
       | visibleType | hiddenType |
       | text        | password   |
 
-  @signupUi @live
+  @signupUi
   Scenario Outline: Following the sign-up form login link opens the "<path>" page
     And the reader opens the registration test site homepage
     And the reader follows the homepage sign-up link

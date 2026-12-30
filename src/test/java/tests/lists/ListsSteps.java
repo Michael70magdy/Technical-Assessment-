@@ -1,6 +1,6 @@
 package tests.lists;
 
-import fixtures.ListsFixture;
+import utilities.TestConfig;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.When;
 import pages.HomePage;
@@ -9,13 +9,11 @@ import pages.PersonalListsPage;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ListsSteps {
-    private final ListsFixture site;
     private final HomePage home;
     private final LoginPage login;
     private final PersonalListsPage lists;
 
-    public ListsSteps(ListsFixture site, HomePage home, LoginPage login, PersonalListsPage lists) {
-        this.site = site;
+    public ListsSteps(HomePage home, LoginPage login, PersonalListsPage lists) {
         this.home = home;
         this.login = login;
         this.lists = lists;
@@ -23,17 +21,17 @@ public class ListsSteps {
 
     @And("the reader opens the list test site homepage")
     public void openHomepage() {
-        home.open(site.baseUrl());
+        home.open(TestConfig.baseUrl());
     }
 
     @And("the reader enters the list test account email")
     public void enterEmail() {
-        login.enterEmail(site.email());
+        login.enterEmail(TestConfig.accountEmail("defaultAccount"));
     }
 
     @And("the reader enters the list test account password")
     public void enterPassword() {
-        login.enterPassword(site.password());
+        login.enterPassword(TestConfig.accountPassword("defaultAccount"));
     }
 
     @And("the reader opens My Books for the list test account")

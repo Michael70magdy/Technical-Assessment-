@@ -1,3 +1,4 @@
+@live
 Feature: Personal book lists
   As a signed-in reader
   I want to manage a personal list

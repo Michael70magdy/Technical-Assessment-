@@ -13,11 +13,10 @@ import java.nio.file.Path;
 import java.util.UUID;
 
 public class BrowserHooks {
-    private final DriverManager driverManager;
+    private final DriverManager driverManager = DriverManager.getInstance();
     private final LogoutPage logout;
 
-    public BrowserHooks(DriverManager driverManager, LogoutPage logout) {
-        this.driverManager = driverManager;
+    public BrowserHooks(LogoutPage logout) {
         this.logout = logout;
     }
 

@@ -5,13 +5,15 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.When;
 import pages.HomePage;
 import pages.SignupPage;
-import utilities.RegistrationData;
+import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SignupSteps {
     private final SignupPage signup;
     private final HomePage home;
-    private RegistrationData registration;
+    private String registrationEmail;
+    private String registrationName;
+    private String registrationPassword;
 
     public SignupSteps(SignupPage signup, HomePage home) {
         this.signup = signup;
@@ -20,12 +22,19 @@ public class SignupSteps {
 
     @And("unique registration details are generated")
     public void generateDetails() {
-        registration = RegistrationData.generate();
+        generateDetailsWithPrefix("Reader");
     }
 
     @And("unique registration details are generated with prefix {string}")
     public void generateDetailsWithPrefix(String prefix) {
-        registration = RegistrationData.generate(prefix);
+        String id = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        String template = System.getenv("OL_REGISTRATION_EMAIL_TEMPLATE");
+        if (template == null || template.isBlank()) {
+            template = TestConfig.property("registration.email.template");
+        }
+        registrationEmail = template.replace("{id}", id);
+        registrationName = prefix + id;
+        registrationPassword = UUID.randomUUID() + "Aa1!";
     }
 
     @And("the reader opens the registration test site homepage")
@@ -40,17 +49,17 @@ public class SignupSteps {
 
     @And("the reader enters the generated registration email")
     public void enterEmail() {
-        signup.enterEmail(registration.email());
+        signup.enterEmail(registrationEmail);
     }
 
     @And("the reader enters the generated screen name")
     public void enterName() {
-        signup.enterScreenName(registration.screenName());
+        signup.enterScreenName(registrationName);
     }
 
     @And("the reader enters the generated registration password")
     public void enterPassword() {
-        signup.enterPassword(registration.password());
+        signup.enterPassword(registrationPassword);
     }
 
     @And("the reader enters the invalid registration email {string}")
@@ -75,12 +84,12 @@ public class SignupSteps {
 
     @When("the confirmation greets the generated screen name")
     public void verifyName() {
-        assertTrue(signup.confirmationGreets(registration.screenName()), "Confirmation should greet the submitted name");
+        assertTrue(signup.confirmationGreets(registrationName), "Confirmation should greet the submitted name");
     }
 
     @When("the confirmation displays the generated email")
     public void verifyEmail() {
-        assertTrue(signup.confirmationDisplaysEmail(registration.email()), "Confirmation should display the submitted email");
+        assertTrue(signup.confirmationDisplaysEmail(registrationEmail), "Confirmation should display the submitted email");
     }
 
     @When("the confirmation requests account verification")

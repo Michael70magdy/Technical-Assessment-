@@ -7,11 +7,10 @@ import utilities.WaitUtilities;
 public class HomePage extends BasePage {
     private final By loginLink = By.cssSelector("a[href='/account/login']");
     private final By signupLink = By.cssSelector("a[href='/account/create']");
-    private final DriverManager driver;
+    private final DriverManager driver = DriverManager.getInstance();
 
-    public HomePage(DriverManager driver, WaitUtilities waits) {
+    public HomePage(WaitUtilities waits) {
         super(waits);
-        this.driver = driver;
     }
 
     public void open(String siteUrl) {

@@ -6,14 +6,13 @@ import utilities.DriverManager;
 import utilities.WaitUtilities;
 
 public class LogoutPage extends BasePage {
-    private final DriverManager driver;
+    private final DriverManager driver = DriverManager.getInstance();
     private final By logoutForm = By.cssSelector("form[action='/account/logout'], form[name='hamburger-logout']");
     private final By logoutButton = By.cssSelector("form[action='/account/logout'] button, form[name='hamburger-logout'] button");
     private final By menu = By.cssSelector("button.hamburger-trigger");
 
-    public LogoutPage(DriverManager driver, WaitUtilities waits) {
+    public LogoutPage(WaitUtilities waits) {
         super(waits);
-        this.driver = driver;
     }
 
     public void logoutIfSignedIn() {
@@ -22,7 +21,6 @@ public class LogoutPage extends BasePage {
 
         boolean buttonVisible = browser.findElements(logoutButton).stream().anyMatch(WebElement::isDisplayed);
         if (!buttonVisible) {
-            waitForDocumentComplete();
             waitUntilFirstElementIsVisible(menu).click();
         }
         waitUntilFirstElementIsVisible(logoutButton).click();

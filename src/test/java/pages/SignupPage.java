@@ -3,12 +3,11 @@ package pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import utilities.DriverManager;
-import utilities.RegistrationData;
 import utilities.TestConfig;
 import utilities.WaitUtilities;
 
 public class SignupPage extends BasePage {
-    private final DriverManager driverManager;
+    private final DriverManager driverManager = DriverManager.getInstance();
     private final HomePage home;
 
     private final By email = By.cssSelector("#register input[name='email'], #register input[type='email']");
@@ -24,9 +23,8 @@ public class SignupPage extends BasePage {
     private final By confirmationMessage = By.tagName("body");
     private final By invalidEmail = By.cssSelector("#register input[type='email']:invalid");
 
-    public SignupPage(DriverManager driverManager, WaitUtilities waits, HomePage home) {
+    public SignupPage(WaitUtilities waits, HomePage home) {
         super(waits);
-        this.driverManager = driverManager;
         this.home = home;
     }
 
@@ -34,12 +32,6 @@ public class SignupPage extends BasePage {
         home.open(TestConfig.baseUrl());
         home.openSignup();
         waitUntilElementIsVisible(email);
-    }
-
-    public void enterGeneratedDetails(RegistrationData registration) {
-        enterEmail(registration.email());
-        enterScreenName(registration.screenName());
-        enterPassword(registration.password());
     }
 
     public void enterEmail(String emailAddress) {
@@ -85,7 +77,6 @@ public class SignupPage extends BasePage {
     }
 
     public void togglePasswordVisibility() {
-        waitForDocumentComplete();
         waitUntilElementIsVisible(passwordToggle).click();
     }
 

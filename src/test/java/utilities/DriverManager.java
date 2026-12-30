@@ -1,53 +1,54 @@
 package utilities;
 
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebDriverException;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.PageLoadStrategy;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.events.EventFiringDecorator;
 
-import java.time.Duration;
+public final class DriverManager {
+    private static final DriverManager INSTANCE = new DriverManager();
+    private final ThreadLocal<WebDriver> driver = new ThreadLocal<>();
 
-public class DriverManager {
-    private WebDriver driver;
+    private DriverManager() {
+    }
+
+    public static DriverManager getInstance() {
+        return INSTANCE;
+    }
 
     public void start() {
+        quit();
         ChromeOptions options = new ChromeOptions();
         options.setPageLoadStrategy(PageLoadStrategy.EAGER);
+        options.addArguments("--start-maximized");
         if (Boolean.getBoolean("headless")) {
-            options.addArguments("--headless=new");
+            options.addArguments("--headless=new", "--window-size=1440,1000");
         }
-        options.addArguments("--start-maximized", "--window-size=1440,1000");
-        WebDriver browser = new ChromeDriver(options);
-        driver = new EventFiringDecorator<>(new AdPopupHandler(browser)).decorate(browser);
-        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(45));
-        try {
-            driver.manage().window().maximize();
-            if (Boolean.getBoolean("headless")) {
-                driver.manage().window().setSize(new org.openqa.selenium.Dimension(1440, 1000));
-            }
-        } catch (WebDriverException e) {
-            // Some headless environments do not support maximizing.
-            driver.manage().window().setSize(new org.openqa.selenium.Dimension(1440, 1000));
+        WebDriver chrome = new ChromeDriver(options);
+        driver.set(new EventFiringDecorator<>(new AdPopupHandler(chrome)).decorate(chrome));
+        if (!Boolean.getBoolean("headless")) {
+            getDriver().manage().window().maximize();
+        } else {
+            getDriver().manage().window().setSize(new Dimension(1440, 1000));
         }
     }
 
     public WebDriver getDriver() {
-        if (driver == null) {
-            throw new IllegalStateException("Browser has not been started");
-        }
-        return driver;
+        WebDriver browser = driver.get();
+        if (browser == null) throw new IllegalStateException("Browser has not been started");
+        return browser;
     }
 
     public void quit() {
-        if (driver != null) {
+        WebDriver browser = driver.get();
+        if (browser != null) {
             try {
-                driver.quit();
+                browser.quit();
             } finally {
-                driver = null;
+                driver.remove();
             }
         }
     }
 }
-

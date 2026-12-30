@@ -8,7 +8,7 @@ import utilities.WaitUtilities;
 import utilities.TestConfig;
 
 public class LoginPage extends BasePage {
-    private final DriverManager driverManager;
+    private final DriverManager driverManager = DriverManager.getInstance();
     private final HomePage home;
 
     private final By identity = By.xpath("//p[contains(normalize-space(.), 'You are already logged into Open Library as')]/a");
@@ -27,9 +27,8 @@ public class LoginPage extends BasePage {
             "//*[self::h1 or self::h2][contains(translate(normalize-space(.), " +
             "'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'my books')]");
 
-    public LoginPage(DriverManager driverManager, WaitUtilities waits, HomePage home) {
+    public LoginPage(WaitUtilities waits, HomePage home) {
         super(waits);
-        this.driverManager = driverManager;
         this.home = home;
     }
 

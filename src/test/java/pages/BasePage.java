@@ -51,14 +51,6 @@ public abstract class BasePage {
         synchronization.clickAfterScrolling(locator);
     }
 
-    protected void waitForDocumentComplete() {
-        synchronization.waitForDocumentComplete();
-    }
-
-    protected WebElement waitForButtonInShadowRoots(String label) {
-        return synchronization.waitForButtonInShadowRoots(label);
-    }
-
     protected void waitUntilNoVisibleElements(By element) {
         synchronization.waitUntilNoVisibleElements(element);
     }

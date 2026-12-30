@@ -24,7 +24,7 @@ The `@live` tag marks scenarios requiring an account or changing data. Registrat
 
 ## Allure reports
 
-Each TestNG suite run archives previous Allure results under `target/allure-history/` and writes new results to `target/allure-results/`. Run `allure serve target/allure-results` from the project root to view the latest run. JUnit runs can also add results to the same directory.
+The Cucumber Allure plugin writes results to `target/allure-results/` automatically. To start with a fresh result directory, run `mvn clean test -Ptestng`. Maven clean removes the entire `target` directory, including older reports. Then run `allure serve target/allure-results`.
 
 To save HTML, use `allure generate target/allure-results --clean -o target/allure-report` followed by `allure open target/allure-report`. Maven can generate a report with `mvn allure:report`.
 
@@ -38,4 +38,8 @@ The job publishes available reports, logs and failure screenshots even if tests 
 
 ## Browser behavior
 
-Chrome starts maximized, with a fixed size for headless runs. The Selenium listener dismisses recognized advertisement close controls. Page objects use explicit waits and scroll to elements. Feature steps use `And` for actions and `When` for assertions. Scenarios finish with logout when signed in and browser closure.
+Chrome starts maximized, with a fixed size for headless runs. The Selenium listener uses the editable `ad.*.css` selectors in `resources/config.properties` to close recognized ads. Page objects use explicit waits and Selenium Actions to bring elements into view. Feature steps use `And` for actions and `When` for assertions. Scenarios finish with logout when signed in and browser closure.
+
+## Test configuration
+
+`TestConfig` reads the site URL, wait timeout, account values and configurable selectors from `resources/config.properties`. The ignored `resources/config.local.properties` can override values locally. Account environment variables override account values for CI.

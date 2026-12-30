@@ -1,7 +1,6 @@
 package utilities;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
@@ -9,23 +8,13 @@ import org.openqa.selenium.support.events.WebDriverListener;
 
 import java.lang.reflect.Method;
 import java.time.Duration;
+import java.util.Set;
 
-/** Closes only controls explicitly identified as ad dismiss buttons. */
 public class AdPopupHandler implements WebDriverListener {
-    private static final By AD_CLOSE = By.cssSelector(
-            "button[aria-label='Close ad' i], button[aria-label='Close advertisement' i], " +
-            "[role='button'][aria-label='Close ad' i], [role='button'][aria-label='Close advertisement' i], " +
-            "button[title='Close ad' i], button[title='Close advertisement' i], " +
-            ".ad-close, .ad-close-button, [data-ad-close], " +
-            "[data-ad] button[aria-label='Close' i], .ad-overlay button[aria-label='Close' i], " +
-            ".advertisement-overlay button[title='Close' i]");
-    private static final By AD_FRAMES = By.cssSelector(
-            "iframe[title^='Advertisement' i], iframe[title='Ad' i], iframe[id^='google_ads_iframe']");
-    private static final By FRAME_CLOSE = By.cssSelector(
-            "button[aria-label='Close' i], button[title='Close' i], [role='button'][aria-label='Close' i]");
-    private static final Duration CHECK_INTERVAL = Duration.ofMillis(750);
-
     private final WebDriver browser;
+    private final By closeAd = By.cssSelector(TestConfig.property("ad.close.css"));
+    private final By adFrames = By.cssSelector(TestConfig.property("ad.frame.css"));
+    private final By closeInFrame = By.cssSelector(TestConfig.property("ad.frame.close.css"));
     private long nextCheck;
 
     public AdPopupHandler(WebDriver browser) {
@@ -34,45 +23,41 @@ public class AdPopupHandler implements WebDriverListener {
 
     @Override
     public void beforeAnyCall(Object target, Method method, Object[] args) {
-        dismissIfPresent(false);
+        checkAds();
     }
 
     @Override
     public void afterGet(WebDriver driver, String url) {
-        dismissIfPresent(true);
+        nextCheck = 0;
+        checkAds();
     }
 
-    private void dismissIfPresent(boolean force) {
+    private void checkAds() {
         long now = System.nanoTime();
-        if (!force && now < nextCheck) return;
-        nextCheck = now + CHECK_INTERVAL.toNanos();
+        if (now < nextCheck) return;
+        nextCheck = now + Duration.ofSeconds(1).toNanos();
         try {
-            closeFirstVisible(AD_CLOSE);
-            // Switching frames can blur an active field and cancel its autocomplete.
-            Object editing = ((JavascriptExecutor) browser).executeScript(
-                    "const e = document.activeElement; return !!e && " +
-                    "(e.matches('input, textarea, select') || e.isContentEditable);");
-            if (Boolean.TRUE.equals(editing)) return;
-            for (WebElement frame : browser.findElements(AD_FRAMES)) {
+            if (closeFirst(closeAd)) return;
+            String activeTag = browser.switchTo().activeElement().getTagName();
+            if (Set.of("input", "textarea", "select").contains(activeTag)) return;
+            for (WebElement frame : browser.findElements(adFrames)) {
                 if (!frame.isDisplayed()) continue;
                 try {
                     browser.switchTo().frame(frame);
-                    if (!closeFirstVisible(AD_CLOSE)) closeFirstVisible(FRAME_CLOSE);
-                } catch (WebDriverException ignored) {
-                    // An ad frame may disappear while it is being checked.
+                    closeFirst(closeInFrame);
                 } finally {
                     browser.switchTo().defaultContent();
                 }
             }
         } catch (WebDriverException ignored) {
-            // Ads can disappear during navigation or browser shutdown.
+            // An ad may disappear while Selenium is checking it.
         }
     }
 
-    private boolean closeFirstVisible(By locator) {
-        for (WebElement element : browser.findElements(locator)) {
-            if (element.isDisplayed() && element.isEnabled()) {
-                element.click();
+    private boolean closeFirst(By locator) {
+        for (WebElement button : browser.findElements(locator)) {
+            if (button.isDisplayed() && button.isEnabled()) {
+                button.click();
                 return true;
             }
         }

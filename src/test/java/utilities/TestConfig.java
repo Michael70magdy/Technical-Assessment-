@@ -11,6 +11,14 @@ public final class TestConfig {
     private TestConfig() {
     }
 
+    public static String property(String key) {
+        String value = PROPERTIES.getProperty(key);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException("Missing configuration: " + key);
+        }
+        return value;
+    }
+
     private static Properties load() {
         try (InputStream input = TestConfig.class.getResourceAsStream("/config.properties")) {
             if (input == null) {
@@ -28,11 +36,11 @@ public final class TestConfig {
     }
 
     public static String baseUrl() {
-        return System.getProperty("baseUrl", "https://openlibrary.org").replaceAll("/+$", "");
+        return System.getProperty("baseUrl", property("base.url")).replaceAll("/+$", "");
     }
 
     public static Duration waitTimeout() {
-        long seconds = Long.parseLong(System.getProperty("wait.seconds", "20"));
+        long seconds = Long.parseLong(System.getProperty("wait.seconds", property("wait.seconds")));
         if (seconds <= 0) {
             throw new IllegalStateException("wait.seconds must be positive");
         }

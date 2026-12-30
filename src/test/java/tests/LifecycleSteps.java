@@ -6,11 +6,10 @@ import utilities.DriverManager;
 
 public class LifecycleSteps {
     private final LogoutPage logout;
-    private final DriverManager driver;
+    private final DriverManager driver = DriverManager.getInstance();
 
-    public LifecycleSteps(LogoutPage logout, DriverManager driver) {
+    public LifecycleSteps(LogoutPage logout) {
         this.logout = logout;
-        this.driver = driver;
     }
 
     @And("the reader logs out if signed in")

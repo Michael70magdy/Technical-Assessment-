@@ -8,7 +8,7 @@ import utilities.WaitUtilities;
 import java.util.UUID;
 
 public class PersonalListsPage extends BasePage {
-    private final DriverManager driver;
+    private final DriverManager driver = DriverManager.getInstance();
     private final By name = By.cssSelector("#list-edit input[name='name']");
     private final By invalidName = By.cssSelector("#list-edit input[name='name']:invalid");
     private final By save = By.cssSelector("#list-edit button[type='submit'], #list-edit input[type='submit']");
@@ -20,6 +20,7 @@ public class PersonalListsPage extends BasePage {
     private final By secondSeed = By.cssSelector("input[name='seeds--1--thing--key']");
     private final By addBook = By.cssSelector(".mia__add");
     private final By bookSearch = By.cssSelector("#list-edit input.ac-input__visible:not([type='hidden'])");
+    private final By confirmRemove = By.xpath("//ol-button[normalize-space(.)='Remove'] | //button[normalize-space(.)='Remove']");
     private final By listTitle = By.tagName("h1");
 
     private final By livePride = By.cssSelector("a[href^='/works/OL66554W'], a[href^='https://openlibrary.org/works/OL66554W']");
@@ -31,9 +32,8 @@ public class PersonalListsPage extends BasePage {
 
     private String generatedName;
 
-    public PersonalListsPage(DriverManager driver, WaitUtilities waits) {
+    public PersonalListsPage(WaitUtilities waits) {
         super(waits);
-        this.driver = driver;
     }
     public void openMyBooks() {
         driver.getDriver().get(TestConfig.baseUrl() + "/account/books");
@@ -115,15 +115,13 @@ public class PersonalListsPage extends BasePage {
 
     public void add(String title) {
         openEdit();
-        waitForDocumentComplete();
         openAdditionalBookField();
         selectBook(title);
         save();
     }
     public void removeBook(String title) {
-        waitForDocumentComplete();
         clickAfterScrolling(removeButton(title));
-        waitForButtonInShadowRoots("Remove").click();
+        waitUntilFirstElementIsVisible(confirmRemove).click();
         waitForBookToDisappear(title);
     }
     private void openEdit() {
@@ -132,7 +130,6 @@ public class PersonalListsPage extends BasePage {
     }
     private void openAdditionalBookField() {
         var browser = driver.getDriver();
-        waitForDocumentComplete();
         // The page can finish loading before its autocomplete handler is attached.
         // Retry only while there is no visible search field to avoid duplicate rows.
         var deadline = java.time.Instant.now().plus(utilities.TestConfig.waitTimeout());
@@ -159,10 +156,7 @@ public class PersonalListsPage extends BasePage {
         waitUntilElementIsVisible(bookSuggestion(title)).click();
     }
     private void save() {
-        var button = waitUntilElementIsVisible(save);
-        ((org.openqa.selenium.JavascriptExecutor) driver.getDriver()).executeScript(
-                "arguments[0].scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});", button);
-        waitUntilElementIsVisible(button).click();
+        waitUntilElementIsVisible(save).click();
         waitUntilTextContains(listTitle, generatedName);
         driver.getDriver().navigate().refresh();
         waitUntilTextContains(listTitle, generatedName);

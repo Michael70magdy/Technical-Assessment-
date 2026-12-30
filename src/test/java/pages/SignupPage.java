@@ -61,6 +61,14 @@ public class SignupPage extends BasePage {
         field.sendKeys(value);
     }
 
+    public void leaveNewsletterUnchecked() {
+        uncheck(newsletter);
+    }
+
+    public void leavePrintAccessUnchecked() {
+        uncheck(printAccess);
+    }
+
     public void leaveOptionalPreferencesUnchecked() {
         uncheck(newsletter);
         uncheck(printAccess);
@@ -78,6 +86,7 @@ public class SignupPage extends BasePage {
     }
 
     public void togglePasswordVisibility() {
+        waitForDocumentComplete();
         waitUntilElementIsVisible(passwordToggle).click();
     }
 
@@ -99,6 +108,18 @@ public class SignupPage extends BasePage {
                 "check your email", "verify your email", "activate your", "activation email");
     }
 
+    public boolean confirmationGreets(String screenName) {
+        return waitUntilTextContains(confirmationGreeting, "Hi " + screenName + "!");
+    }
+
+    public boolean confirmationDisplaysEmail(String emailAddress) {
+        return waitUntilTextContains(confirmationMessage, emailAddress);
+    }
+
+    public void waitForVerificationRequest() {
+        waitUntilAnyText(confirmationMessage, "verify your account", "verify your email", "activate your account");
+    }
+
     public boolean confirmationShows(String screenName, String emailAddress) {
         boolean greetingMatches = waitUntilTextContains(confirmationGreeting, "Hi " + screenName + "!");
         boolean emailMatches = waitUntilTextContains(confirmationMessage, emailAddress);
@@ -112,5 +133,3 @@ public class SignupPage extends BasePage {
     public boolean isPagePath(String expectedPath) {
         return java.net.URI.create(driverManager.getDriver().getCurrentUrl()).getPath().equals(expectedPath);
     }}
-
-

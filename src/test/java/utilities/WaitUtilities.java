@@ -73,6 +73,11 @@ public class WaitUtilities {
         return element;
     }
 
+    public void waitForDocumentComplete() {
+        waitFor().until(driver -> "complete".equals(
+                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("return document.readyState")));
+    }
+
     public WebElement waitForButtonInShadowRoots(String label) {
         return waitFor().until(driver -> {
             Object result = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("""

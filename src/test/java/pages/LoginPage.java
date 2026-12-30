@@ -56,21 +56,32 @@ public class LoginPage extends BasePage {
         return field.isDisplayed();
     }
 
-    public void signIn(String emailAddress, String accountPassword) {
-        WebElement emailField = waitUntilElementIsVisible(email);
-        emailField.clear();
-        emailField.sendKeys(emailAddress);
-        WebElement passwordField = waitUntilElementIsVisible(password);
-        passwordField.clear();
-        passwordField.sendKeys(accountPassword);
+    public void enterEmail(String emailAddress) {
+        WebElement field = waitUntilElementIsVisible(email);
+        field.clear();
+        field.sendKeys(emailAddress);
+    }
+
+    public void enterPassword(String accountPassword) {
+        WebElement field = waitUntilElementIsVisible(password);
+        field.clear();
+        field.sendKeys(accountPassword);
+    }
+
+    public void submitSignIn() {
         try {
             waitUntilElementIsVisible(submit).click();
             waitUntilUrlDoesNotContain("/account/login");
         } catch (TimeoutException e) {
             throw new AssertionError(
-                    "Login navigation timed out. Check the browser page for a login error or an incomplete load.",
-                    e);
+                    "Login navigation timed out. Check the browser page for a login error or an incomplete load.", e);
         }
+    }
+
+    public void signIn(String emailAddress, String accountPassword) {
+        enterEmail(emailAddress);
+        enterPassword(accountPassword);
+        submitSignIn();
     }
 
     public void openMyBooks() {
@@ -82,8 +93,11 @@ public class LoginPage extends BasePage {
         return waitUntilElementIsVisible(myBooksHeading).isDisplayed();
     }
 
-    public WebElement signedInAccountLink() {
+    public void openSignedInAccountIdentity() {
         driverManager.getDriver().get(baseUrl() + "/account/login");
+    }
+
+    public WebElement signedInAccountLink() {
         By identity = By.xpath("//p[contains(normalize-space(.), 'You are already logged into Open Library as')]/a");
         return waitUntilElementIsVisible(identity);
     }
@@ -104,6 +118,3 @@ public class LoginPage extends BasePage {
         };
         return By.cssSelector(selector + (invalid ? ":invalid" : ""));
     }}
-
-
-

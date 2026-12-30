@@ -23,8 +23,12 @@ public class PersonalListsPage extends BasePage {
     private final By listsHeading = By.xpath("//*[self::h1 or self::h2 or self::h3][contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'lists')]");
     private final By createList = By.cssSelector("ol-button[aria-label='Create a new list'], a[href$='/lists/add'], a[href='/account/lists/add']");
 
-    public void openAccountLists() {
+    public void openMyBooks() {
         driver.getDriver().get(site.baseUrl() + "/account/books");
+        waitUntilUrlContains("/books");
+    }
+
+    public void openAccountLists() {
         waitUntilFirstElementIsVisible(By.cssSelector("a[href*='/people/'][href$='/lists']")).click();
         waitUntilUrlContains("/lists");
         waitUntilElementIsVisible(listsHeading);
@@ -143,7 +147,7 @@ public class PersonalListsPage extends BasePage {
     public void waitForBookToDisappear(String title) {
         waitUntilNoVisibleElements(savedBook(title));
     }
-    public void submitWithoutName() { openCreate(); waitUntilElementIsVisible(save).click(); }
+    public void submitWithoutName() { waitUntilElementIsVisible(save).click(); }
     public boolean nameInvalid() {
         return waitUntilElementIsVisible(By.cssSelector("#list-edit input[name='name']:invalid")).isDisplayed();
     }

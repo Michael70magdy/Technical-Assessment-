@@ -11,6 +11,11 @@ public class LoginPage extends BasePage {
     private final DriverManager driverManager;
     private final HomePage home;
 
+    private final By identity = By.xpath("//p[contains(normalize-space(.), 'You are already logged into Open Library as')]/a");
+    private final By emailField = By.cssSelector("form:has(input[type='password']) input[type='email']");
+    private final By passwordField = By.cssSelector("form input[type='password']");
+    private final By invalidEmail = By.cssSelector("form:has(input[type='password']) input[type='email']:invalid");
+    private final By invalidPassword = By.cssSelector("form input[type='password']:invalid");
     private final By email = By.cssSelector("input[name='username'], input[name='email'], input[type='email']");
     private final By password = By.cssSelector("input[type='password']");
     private final By submit = By.cssSelector(
@@ -98,7 +103,6 @@ public class LoginPage extends BasePage {
     }
 
     public WebElement signedInAccountLink() {
-        By identity = By.xpath("//p[contains(normalize-space(.), 'You are already logged into Open Library as')]/a");
         return waitUntilElementIsVisible(identity);
     }
 
@@ -111,10 +115,10 @@ public class LoginPage extends BasePage {
     }
 
     private By loginField(String field, boolean invalid) {
-        String selector = switch (field) {
-            case "email" -> "form:has(input[type='password']) input[type='email']";
-            case "password" -> "form input[type='password']";
+        return switch (field) {
+            case "email" -> invalid ? invalidEmail : emailField;
+            case "password" -> invalid ? invalidPassword : passwordField;
             default -> throw new IllegalArgumentException("Unknown login field: " + field);
         };
-        return By.cssSelector(selector + (invalid ? ":invalid" : ""));
-    }}
+    }
+}

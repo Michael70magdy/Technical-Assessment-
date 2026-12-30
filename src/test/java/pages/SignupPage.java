@@ -23,6 +23,7 @@ public class SignupPage extends BasePage {
     private final By loginLink = By.cssSelector("#register a[href*='/account/login']");
     private final By confirmationGreeting = By.tagName("h1");
     private final By confirmationMessage = By.tagName("body");
+    private final By invalidEmail = By.cssSelector("#register input[type='email']:invalid");
 
     public SignupPage(DriverManager driverManager, WaitUtilities waits, SignupFixture fixture, HomePage home) {
         super(waits);
@@ -104,7 +105,7 @@ public class SignupPage extends BasePage {
     }
 
     public void waitForActivationInstructions() {
-        waitUntilAnyText(By.tagName("body"),
+        waitUntilAnyText(confirmationMessage,
                 "check your email", "verify your email", "activate your", "activation email");
     }
 
@@ -128,7 +129,7 @@ public class SignupPage extends BasePage {
     }
 
     public boolean emailInvalid() {
-        return waitUntilElementIsVisible(By.cssSelector("#register input[type='email']:invalid")).isDisplayed();
+        return waitUntilElementIsVisible(invalidEmail).isDisplayed();
     }
     public boolean isPagePath(String expectedPath) {
         return java.net.URI.create(driverManager.getDriver().getCurrentUrl()).getPath().equals(expectedPath);

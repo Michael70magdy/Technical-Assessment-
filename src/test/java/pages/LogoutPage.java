@@ -21,7 +21,10 @@ public class LogoutPage extends BasePage {
         if (browser.findElements(logoutForm).isEmpty()) return;
 
         boolean buttonVisible = browser.findElements(logoutButton).stream().anyMatch(WebElement::isDisplayed);
-        if (!buttonVisible) waitUntilElementIsVisible(menu).click();
+        if (!buttonVisible) {
+            waitForDocumentComplete();
+            waitUntilFirstElementIsVisible(menu).click();
+        }
         waitUntilFirstElementIsVisible(logoutButton).click();
         waitUntilElementIsAbsent(logoutForm);
     }

@@ -12,24 +12,42 @@ public class PersonalListsPage extends BasePage {
     private final DriverManager driver;
     private final ListsFixture site;
     private final By name = By.cssSelector("#list-edit input[name='name']");
+    private final By invalidName = By.cssSelector("#list-edit input[name='name']:invalid");
     private final By save = By.cssSelector("#list-edit button[type='submit'], #list-edit input[type='submit']");
     private final By edit = By.xpath("//a[contains(@href, '/edit')] | //ol-button[normalize-space(.)='Edit'] | //button[normalize-space(.)='Edit'] | //a[normalize-space(.)='Edit']");
+    private final By listsHeading = By.xpath("//*[self::h1 or self::h2 or self::h3][contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'lists')]");
+    private final By createList = By.cssSelector("ol-button[aria-label='Create a new list'], a[href$='/lists/add'], a[href='/account/lists/add']");
+    private final By accountListsLink = By.cssSelector("a[href*='/people/'][href$='/lists']");
+    private final By firstSeed = By.cssSelector("input[name='seeds--0--thing--key']");
+    private final By secondSeed = By.cssSelector("input[name='seeds--1--thing--key']");
+    private final By addBook = By.cssSelector(".mia__add");
+    private final By firstLocalBook = By.cssSelector("select[name='book0']");
+    private final By secondLocalBook = By.cssSelector("select[name='book1']");
+    private final By bookSearch = By.cssSelector("input[placeholder='Search for a book']");
+    private final By listTitle = By.tagName("h1");
+
+    private final By livePride = By.cssSelector("a[href^='/works/OL66554W'], a[href^='https://openlibrary.org/works/OL66554W']");
+    private final By liveFrankenstein = By.cssSelector("a[href^='/works/OL450063W'], a[href^='https://openlibrary.org/works/OL450063W']");
+    private final By localPride = By.xpath("//li[@class='book-title' and normalize-space(.)='Pride and Prejudice']");
+    private final By localFrankenstein = By.xpath("//li[@class='book-title' and normalize-space(.)='Frankenstein']");
+    private final By prideSuggestion = By.xpath("//*[contains(@class,'ac_work') and contains(normalize-space(.),'Pride and Prejudice')]");
+    private final By frankensteinSuggestion = By.xpath("//*[contains(@class,'ac_work') and contains(normalize-space(.),'Frankenstein')]");
+    private final By removePride = By.xpath("//a[contains(@href,'/works/OL66554W')]/ancestor::*[.//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]][1]//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]");
+    private final By removeFrankenstein = By.xpath("//a[contains(@href,'/works/OL450063W')]/ancestor::*[.//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]][1]//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]");
+
     private String generatedName;
 
     public PersonalListsPage(DriverManager driver, WaitUtilities waits, ListsFixture site) {
         super(waits);
         this.driver = driver; this.site = site;
     }
-    private final By listsHeading = By.xpath("//*[self::h1 or self::h2 or self::h3][contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'lists')]");
-    private final By createList = By.cssSelector("ol-button[aria-label='Create a new list'], a[href$='/lists/add'], a[href='/account/lists/add']");
-
     public void openMyBooks() {
         driver.getDriver().get(site.baseUrl() + "/account/books");
         waitUntilUrlContains("/books");
     }
 
     public void openAccountLists() {
-        waitUntilFirstElementIsVisible(By.cssSelector("a[href*='/people/'][href$='/lists']")).click();
+        waitUntilFirstElementIsVisible(accountListsLink).click();
         waitUntilUrlContains("/lists");
         waitUntilElementIsVisible(listsHeading);
     }
@@ -61,8 +79,8 @@ public class PersonalListsPage extends BasePage {
             String seeds = workKey(first) + "," + workKey(second);
             String url = driver.getDriver().getCurrentUrl();
             driver.getDriver().get(url + "?seeds=" + java.net.URLEncoder.encode(seeds, java.nio.charset.StandardCharsets.UTF_8));
-            waitUntilAttributeEquals(By.cssSelector("input[name='seeds--0--thing--key']"), "value", workKey(first));
-            waitUntilAttributeEquals(By.cssSelector("input[name='seeds--1--thing--key']"), "value", workKey(second));
+            waitUntilAttributeEquals(firstSeed, "value", workKey(first));
+            waitUntilAttributeEquals(secondSeed, "value", workKey(second));
             generatedName = "QA list " + UUID.randomUUID().toString().substring(0, 12);
             fill(waitUntilElementIsVisible(name), generatedName);
         } else {
@@ -84,16 +102,34 @@ public class PersonalListsPage extends BasePage {
     }
 
     private By savedBook(String title) {
-        return site.live()
-                ? By.cssSelector("a[href^='" + workKey(title) + "'], a[href^='https://openlibrary.org" + workKey(title) + "']")
-                : By.xpath("//li[@class='book-title' and normalize-space(.)=" + literal(title) + "]");
+        return switch (title) {
+            case "Pride and Prejudice" -> site.live() ? livePride : localPride;
+            case "Frankenstein" -> site.live() ? liveFrankenstein : localFrankenstein;
+            default -> throw new IllegalArgumentException("No book locator configured for: " + title);
+        };
+    }
+
+    private By removeButton(String title) {
+        return switch (title) {
+            case "Pride and Prejudice" -> removePride;
+            case "Frankenstein" -> removeFrankenstein;
+            default -> throw new IllegalArgumentException("No removal locator configured for: " + title);
+        };
+    }
+
+    private By bookSuggestion(String title) {
+        return switch (title) {
+            case "Pride and Prejudice" -> prideSuggestion;
+            case "Frankenstein" -> frankensteinSuggestion;
+            default -> throw new IllegalArgumentException("No suggestion locator configured for: " + title);
+        };
     }
 
     public void add(String title) {
         openEdit();
         if (!site.live()) selectBook(1, title);
         else {
-            waitUntilElementIsVisible(By.cssSelector(".mia__add")).click();
+            waitUntilElementIsVisible(addBook).click();
             selectBook(1, title);
         }
         save();
@@ -101,15 +137,12 @@ public class PersonalListsPage extends BasePage {
     public void removeBook(String title) {
         if (!site.live()) {
             openEdit();
-            new Select(waitUntilElementIsVisible(By.cssSelector("select[name='book1']"))).selectByValue("");
+            new Select(waitUntilElementIsVisible(secondLocalBook)).selectByValue("");
             save();
             return;
         }
-        String key = workKey(title);
-        By remove = By.xpath("//a[contains(@href," + literal(key) + ")]" +
-                "/ancestor::*[.//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]][1]" +
-                "//*[self::a or self::button][contains(normalize-space(.),'Remove this item')]");
-        waitUntilElementIsVisible(remove).click();
+
+        waitUntilElementIsVisible(removeButton(title)).click();
         waitForButtonInShadowRoots("Remove").click();
         waitForBookToDisappear(title);
     }
@@ -119,22 +152,21 @@ public class PersonalListsPage extends BasePage {
     }
     private void selectBook(int index, String title) {
         if (!site.live()) {
-            new Select(waitUntilElementIsVisible(By.cssSelector("select[name='book" + index + "']"))).selectByVisibleText(title);
+            new Select(waitUntilElementIsVisible(index == 0 ? firstLocalBook : secondLocalBook)).selectByVisibleText(title);
             return;
         }
-        By inputs = By.cssSelector("input[placeholder='Search for a book']");
-        WebElement search = waitUntilLastElementIsVisible(inputs);
+        WebElement search = waitUntilLastElementIsVisible(bookSearch);
         fill(search, title);
-        waitUntilElementIsVisible(By.xpath("//*[contains(@class,'ac_work') and contains(normalize-space(.)," + literal(title) + ")]")).click();
+        waitUntilElementIsVisible(bookSuggestion(title)).click();
     }
     private void save() {
         var button = waitUntilElementIsVisible(save);
         ((org.openqa.selenium.JavascriptExecutor) driver.getDriver()).executeScript(
                 "arguments[0].scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});", button);
         waitUntilElementIsVisible(button).click();
-        waitUntilTextContains(By.tagName("h1"), generatedName);
+        waitUntilTextContains(listTitle, generatedName);
         driver.getDriver().navigate().refresh();
-        waitUntilTextContains(By.tagName("h1"), generatedName);
+        waitUntilTextContains(listTitle, generatedName);
     }
     public boolean containsBook(String title) {
         By locator = savedBook(title);
@@ -149,11 +181,7 @@ public class PersonalListsPage extends BasePage {
     }
     public void submitWithoutName() { waitUntilElementIsVisible(save).click(); }
     public boolean nameInvalid() {
-        return waitUntilElementIsVisible(By.cssSelector("#list-edit input[name='name']:invalid")).isDisplayed();
+        return waitUntilElementIsVisible(invalidName).isDisplayed();
     }
     private void fill(WebElement element, String value) { element.clear(); element.sendKeys(value); }
-    private String literal(String value) {
-        if (value.contains("'")) throw new IllegalArgumentException("Book title must not contain an apostrophe");
-        return "'" + value + "'";
-    }
 }

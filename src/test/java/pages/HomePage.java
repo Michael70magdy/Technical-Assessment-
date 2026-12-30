@@ -5,6 +5,8 @@ import utilities.DriverManager;
 import utilities.WaitUtilities;
 
 public class HomePage extends BasePage {
+    private final By loginLink = By.cssSelector("a[href='/account/login']");
+    private final By signupLink = By.cssSelector("a[href='/account/create']");
     private final DriverManager driver;
 
     public HomePage(DriverManager driver, WaitUtilities waits) {
@@ -17,15 +19,15 @@ public class HomePage extends BasePage {
     }
 
     public void openLogin() {
-        follow("/account/login");
+        follow(loginLink, "/account/login");
     }
 
     public void openSignup() {
-        follow("/account/create");
+        follow(signupLink, "/account/create");
     }
 
-    private void follow(String path) {
-        waitUntilFirstElementIsVisible(By.cssSelector("a[href='" + path + "']")).click();
+    private void follow(By link, String path) {
+        waitUntilFirstElementIsVisible(link).click();
         waitUntilUrlContains(path);
     }
 }

@@ -47,6 +47,10 @@ public final class TestConfig {
         return Duration.ofSeconds(seconds);
     }
 
+    public static boolean headless() {
+        return Boolean.getBoolean("headless");
+    }
+
     public static String accountEmail(String alias) {
         return accountValue(alias, "email");
     }

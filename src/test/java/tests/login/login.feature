@@ -3,7 +3,7 @@ Feature: Open Library login
   I want to sign in
   So I can access my personal books
 
-  Scenario Outline: The Open Library login form displays the "<field>" field
+  Scenario Outline: Verify that the Open Library login form displays the "<field>" field
     And the reader opens the Open Library homepage
     And the reader follows the homepage login link
     When the login field "<field>" is visible
@@ -15,7 +15,7 @@ Feature: Open Library login
       | email    |
       | password |
 
-  Scenario Outline: Submitting the empty login form marks the "<field>" field invalid
+  Scenario Outline: Validate that submitting the empty login form marks the "<field>" field invalid
     And the reader opens the Open Library homepage
     And the reader follows the homepage login link
     And the reader submits the login form without entering credentials
@@ -29,7 +29,7 @@ Feature: Open Library login
       | password |
 
   @live
-  Scenario Outline: Signing in with "<userAccount>" displays its configured account name
+  Scenario Outline: Verify that signing in with "<userAccount>" displays its configured account name
     And an activated Open Library test account "<userAccount>" is configured
     And the reader opens the Open Library homepage
     And the reader follows the homepage login link

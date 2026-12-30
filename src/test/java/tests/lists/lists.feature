@@ -6,7 +6,7 @@ Feature: Personal book lists
 
 
   @personalLists @riskHigh
-  Scenario Outline: Removing "<removed>" from a personal list preserves "<kept>"
+  Scenario Outline: Verify that removing "<removed>" from a personal list preserves "<kept>"
     And the reader opens the list test site homepage
     And the reader follows the homepage login link
     And the reader enters the list test account email
@@ -29,7 +29,7 @@ Feature: Personal book lists
       | Frankenstein        | Pride and Prejudice |
 
   @personalLists @riskHigh
-  Scenario Outline: Adding "<added>" to a personal list preserves "<existing>"
+  Scenario Outline: Verify that adding "<added>" to a personal list preserves "<existing>"
     And the reader opens the list test site homepage
     And the reader follows the homepage login link
     And the reader enters the list test account email
@@ -51,7 +51,7 @@ Feature: Personal book lists
       | Pride and Prejudice | Frankenstein |
 
   @personalLists @riskHigh
-  Scenario Outline: Adding then removing "<temporary>" leaves "<existing>" on the list
+  Scenario Outline: Verify that adding then removing "<temporary>" leaves "<existing>" on the list
     And the reader opens the list test site homepage
     And the reader follows the homepage login link
     And the reader enters the list test account email
@@ -75,7 +75,7 @@ Feature: Personal book lists
       | Pride and Prejudice | Frankenstein |
 
   @personalLists @riskMedium
-  Scenario Outline: Submitting a new personal list without a <field> marks the field invalid
+  Scenario Outline: Validate that submitting a new personal list without a <field> marks the field invalid
     And the reader opens the list test site homepage
     And the reader follows the homepage login link
     And the reader enters the list test account email
@@ -94,7 +94,7 @@ Feature: Personal book lists
       | name  |
 
   @personalLists @listAccess @riskHigh
-  Scenario Outline: A signed-in reader can open the "<section>" section from My Books
+  Scenario Outline: Verify that a signed-in reader can open the "<section>" section from My Books
     And the reader opens the list test site homepage
     And the reader follows the homepage login link
     And the reader enters the list test account email

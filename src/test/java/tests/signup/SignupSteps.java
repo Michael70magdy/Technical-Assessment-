@@ -4,34 +4,71 @@ import utilities.TestConfig;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.When;
 import pages.HomePage;
+import pages.LoginPage;
 import pages.SignupPage;
+import java.net.URI;
+import java.util.Locale;
 import java.util.UUID;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SignupSteps {
     private final SignupPage signup;
     private final HomePage home;
+    private final LoginPage login;
     private String registrationEmail;
     private String registrationName;
     private String registrationPassword;
 
-    public SignupSteps(SignupPage signup, HomePage home) {
+    public SignupSteps(SignupPage signup, HomePage home, LoginPage login) {
         this.signup = signup;
         this.home = home;
+        this.login = login;
     }
 
     @And("unique registration details are generated")
     public void generateDetails() {
-        generateDetailsWithPrefix("Reader");
+        generateDetails("Reader");
     }
 
     @And("unique registration details are generated with prefix {string}")
     public void generateDetailsWithPrefix(String prefix) {
-        String id = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-        String template = System.getenv("OL_REGISTRATION_EMAIL_TEMPLATE");
-        if (template == null || template.isBlank()) {
-            template = TestConfig.property("registration.email.template");
+        String template = emailTemplate();
+        if (!template.contains("{id}") || !template.contains("@")
+                || template.toLowerCase(java.util.Locale.ROOT).endsWith(".test")
+                || template.toLowerCase(java.util.Locale.ROOT).endsWith(".invalid")) {
+            throw new IllegalStateException("For live registration, configure a deliverable email template "
+                    + "you control using {id} in registration.email.template or OL_REGISTRATION_EMAIL_TEMPLATE.");
         }
+        if (Long.getLong("registration.manualVerificationSeconds", 0L) > 0
+                && TestConfig.headless()) {
+            throw new IllegalStateException("Manual registration verification requires a headed browser.");
+        }
+        if (activationSeconds() > 0 && TestConfig.headless()) {
+            throw new IllegalStateException("Account activation requires a visible browser. "
+                    + "Run with -Dheadless=false.");
+        }
+        generateDetails(prefix, template);
+    }
+
+    private long activationSeconds() {
+        long seconds = Long.getLong("registration.manualActivationSeconds", 180L);
+        if (seconds < 0) throw new IllegalArgumentException("registration.manualActivationSeconds must be non-negative");
+        return seconds;
+    }
+
+    private String emailTemplate() {
+        String template = System.getenv("OL_REGISTRATION_EMAIL_TEMPLATE");
+        return template == null || template.isBlank()
+                ? TestConfig.property("registration.email.template") : template;
+    }
+
+    private void generateDetails(String prefix) {
+        generateDetails(prefix, emailTemplate());
+    }
+
+    private void generateDetails(String prefix, String template) {
+        String id = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         registrationEmail = template.replace("{id}", id);
         registrationName = prefix + id;
         registrationPassword = UUID.randomUUID() + "Aa1!";
@@ -95,6 +132,31 @@ public class SignupSteps {
     @When("the confirmation requests account verification")
     public void verifyRequest() {
         signup.waitForVerificationRequest();
+    }
+
+    @And("the reader activates the generated account and opens the login page")
+    public void activateAccount() {
+        long seconds = activationSeconds();
+        if (seconds == 0) {
+            // For a controlled test environment where accounts are already activated.
+            login.open();
+        } else {
+            signup.waitForActivatedAccountLogin(seconds);
+        }
+    }
+
+    @And("the reader signs in with the generated registration credentials")
+    public void signInWithGeneratedCredentials() {
+        login.signIn(registrationEmail, registrationPassword);
+    }
+
+    @When("the signed-in account name matches the generated screen name")
+    public void verifyGeneratedName() {
+        var accountLink = login.signedInAccountLink();
+        assertEquals(registrationName, accountLink.getText().trim(), "Signed-in name should match registration");
+        assertEquals("/people/" + registrationName.toLowerCase(Locale.ROOT),
+                URI.create(accountLink.getAttribute("href")).getPath().toLowerCase(Locale.ROOT),
+                "Signed-in profile should match registration");
     }
 
     @And("the reader clicks the password visibility toggle to reveal the password")

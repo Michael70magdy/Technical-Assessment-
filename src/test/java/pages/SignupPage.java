@@ -2,9 +2,12 @@ package pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import utilities.WebDriverSingleton;
 import utilities.TestConfig;
 import utilities.WaitUtilities;
+import java.time.Duration;
 
 public class SignupPage extends BasePage {
     private final HomePage home;
@@ -21,6 +24,10 @@ public class SignupPage extends BasePage {
     private final By confirmationGreeting = By.tagName("h1");
     private final By confirmationMessage = By.tagName("body");
     private final By invalidEmail = By.cssSelector("#register input[type='email']:invalid");
+    private final By verificationChallenge = By.cssSelector(
+            "iframe[src*='recaptcha/api2/bframe'], iframe[title*='recaptcha challenge' i]");
+    private final By verificationHeading = By.xpath(
+            "//h1[normalize-space(.)='Human Verification']");
 
     public SignupPage(WaitUtilities waits, HomePage home) {
         super(waits);
@@ -98,7 +105,32 @@ public class SignupPage extends BasePage {
     }
 
     public boolean confirmationGreets(String screenName) {
-        return waitUntilTextContains(confirmationGreeting, "Hi " + screenName + "!");
+        long manualSeconds = Long.getLong("registration.manualVerificationSeconds",
+                TestConfig.headless() ? 0L : 120L);
+        if (manualSeconds < 0) {
+            throw new IllegalArgumentException("registration.manualVerificationSeconds must be non-negative");
+        }
+        Duration timeout = TestConfig.waitTimeout().plusSeconds(manualSeconds);
+        boolean[] notified = {false};
+        try {
+            return new WebDriverWait(WebDriverSingleton.getWebDriver(), timeout).until(driver -> {
+                boolean challenge = driver.findElements(verificationChallenge).stream().anyMatch(WebElement::isDisplayed)
+                        || driver.findElements(verificationHeading).stream().anyMatch(WebElement::isDisplayed);
+                if (challenge && manualSeconds == 0) {
+                    throw new AssertionError("Open Library requested human verification. Run headed with "
+                            + "-Dregistration.manualVerificationSeconds=120 and complete it manually.");
+                }
+                if (challenge && !notified[0]) {
+                    System.err.println("Complete Open Library human verification in the browser.");
+                    notified[0] = true;
+                }
+                return driver.findElements(confirmationGreeting).stream()
+                        .anyMatch(heading -> heading.isDisplayed() && heading.getText().contains("Hi " + screenName + "!"));
+            });
+        } catch (TimeoutException e) {
+            throw new AssertionError("Registration confirmation did not appear. Check the page for a "
+                    + "validation error, service outage, or human verification challenge.", e);
+        }
     }
 
     public boolean confirmationDisplaysEmail(String emailAddress) {
@@ -107,6 +139,17 @@ public class SignupPage extends BasePage {
 
     public void waitForVerificationRequest() {
         waitUntilAnyText(confirmationMessage, "verify your account", "verify your email", "activate your account");
+    }
+
+    public void waitForActivatedAccountLogin(long seconds) {
+        System.err.println("Activate the generated account using its verification email, then navigate "
+                + "this browser tab to " + TestConfig.baseUrl() + "/account/login");
+        try {
+            new WebDriverWait(WebDriverSingleton.getWebDriver(), Duration.ofSeconds(seconds))
+                    .until(driver -> java.net.URI.create(driver.getCurrentUrl()).getPath().equals("/account/login"));
+        } catch (TimeoutException e) {
+            throw new AssertionError("Account activation was not completed within the allotted time.", e);
+        }
     }
 
     public boolean confirmationShows(String screenName, String emailAddress) {

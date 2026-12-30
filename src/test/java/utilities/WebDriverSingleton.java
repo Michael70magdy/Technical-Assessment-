@@ -24,13 +24,13 @@ public final class WebDriverSingleton {
     private void setDriverCapabilities() {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--start-maximized");
-        if (Boolean.getBoolean("headless")) {
+        if (TestConfig.headless()) {
             options.addArguments("--headless=new", "--window-size=1440,1000");
         }
 
         WebDriver chrome = new ChromeDriver(options);
         webDriver = new EventFiringDecorator<>(new AdPopupHandler(chrome)).decorate(chrome);
-        if (Boolean.getBoolean("headless")) {
+        if (TestConfig.headless()) {
             webDriver.manage().window().setSize(new Dimension(1440, 1000));
         } else {
             webDriver.manage().window().maximize();

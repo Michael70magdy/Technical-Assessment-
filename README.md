@@ -38,8 +38,38 @@ The job publishes available reports, logs and failure screenshots even if tests 
 
 ## Browser behavior
 
-Chrome starts maximized, with a fixed size for headless runs. The Selenium listener uses the editable `ad.*.css` selectors in `resources/config.properties` to close recognized ads. Page objects use explicit waits and Selenium Actions to bring elements into view. Feature steps use `And` for actions and `When` for assertions. Scenarios finish with logout when signed in and browser closure.
+Chrome opens maximized by default. Use `-Dheadless=true` in the IntelliJ
+run configuration's VM options to run that configuration headless. Headless runs
+use a fixed window size. The Selenium
+listener uses the editable `ad.*.css` selectors in `resources/config.properties`
+to close recognized ads. Page objects use explicit waits and Selenium Actions to
+bring elements into view. Feature steps use `And` for actions and `When` for
+assertions. Scenarios finish with logout when signed in and browser closure.
 
 ## Test configuration
+
+### Live registration
+
+The `@createsAccount` scenario submits real registrations. Set
+`registration.email.template` in your local configuration, or set
+`OL_REGISTRATION_EMAIL_TEMPLATE`, to a deliverable address template you control
+that contains `{id}`. The sample `example.test` address cannot receive mail.
+The live scenario does not use the default account email to generate aliases.
+
+Open Library may require human verification. Run the scenario in a visible
+browser with `mvn test "-Dheadless=false" "-Dcucumber.filter.tags=@createsAccount"`. The test
+allows 120 seconds for manual verification by default. Adjust the time with
+`-Dregistration.manualVerificationSeconds=180`. Headless runs fail if a
+challenge appears. CI excludes `@createsAccount`.
+
+The registration scenario also signs in using the email and password generated
+for that example and checks the signed-in profile against the generated screen
+name. After the confirmation page appears, activate the account using the
+verification email, then navigate the same browser tab to
+`/account/login`. The test waits up to 180 seconds for this navigation.
+Set `-Dregistration.manualActivationSeconds=300` to allow more time.
+For a controlled environment that automatically activates accounts, set
+`-Dregistration.manualActivationSeconds=0` to open the login page automatically.
+This setting does not activate accounts on Open Library.
 
 `TestConfig` reads the site URL, wait timeout, account values and configurable selectors from `resources/config.properties`. The ignored `resources/config.local.properties` can override values locally. Account environment variables override account values for CI.

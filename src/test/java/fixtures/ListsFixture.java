@@ -11,6 +11,7 @@ import java.util.*;
 
 public class ListsFixture {
     private HttpServer server;
+    private boolean signedIn;
     private String listName = "";
     private List<String> books = new ArrayList<>();
     public static final String FIRST = "Pride and Prejudice";
@@ -37,9 +38,11 @@ public class ListsFixture {
         if (path.equals("/")) {
             send(x, "<h1>Welcome to Open Library</h1><a href='/account/login'>Log In</a>");
         } else if (path.equals("/account/login")) {
-            if ("POST".equals(x.getRequestMethod())) { redirect(x, "/account/books"); return; }
+            if ("POST".equals(x.getRequestMethod())) { signedIn = true; redirect(x, "/account/books"); return; }
             send(x, "<form method='post'><input name='email' type='email' required>" +
                     "<input type='password' required><button type='submit'>Log in</button></form>");
+        } else if (path.equals("/account/logout") && "POST".equals(x.getRequestMethod())) {
+            signedIn = false; redirect(x, "/");
         } else if (path.equals("/account/books")) {
             send(x, "<h1>My Books</h1><a href='/people/test/lists'>All lists</a>");
         } else if (path.equals("/people/test/lists")) {
@@ -93,7 +96,8 @@ public class ListsFixture {
         x.sendResponseHeaders(303, -1); x.close();
     }
     private void send(HttpExchange x, String html) throws IOException {
-        byte[] body = ("<!doctype html><html><meta charset='utf-8'><body><small>Local lists simulation</small>" + html + "</body></html>").getBytes(StandardCharsets.UTF_8);
+        String logout = signedIn ? "<form action='/account/logout' method='post'><button type='submit'>Log out</button></form>" : "";
+        byte[] body = ("<!doctype html><html><meta charset='utf-8'><body><small>Local lists simulation</small>" + logout + html + "</body></html>").getBytes(StandardCharsets.UTF_8);
         x.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
         x.sendResponseHeaders(200, body.length); x.getResponseBody().write(body); x.close();
     }

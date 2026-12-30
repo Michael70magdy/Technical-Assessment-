@@ -69,7 +69,10 @@ public class WaitUtilities {
                 .filter(WebElement::isDisplayed)
                 .findFirst().orElse(null));
     }
-}
+
+    public void waitUntilElementIsAbsent(By locator) {
+        waitFor().until(ExpectedConditions.numberOfElementsToBe(locator, 0));
+    }}
 
 
 

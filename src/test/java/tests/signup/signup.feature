@@ -5,12 +5,15 @@ Feature: Open Library registration
 
   @registration @generatedRegistration
   Scenario Outline: Confirmation matches the submitted registration details for <namePrefix>
-    Given unique registration details are generated with prefix "<namePrefix>"
+    And unique registration details are generated with prefix "<namePrefix>"
     And the reader opens the Open Library sign-up page
-    When the reader enters the generated registration details
+    And the reader enters the generated registration details
     And the optional preferences are left unchecked
     And the reader submits the sign-up form
-    Then the confirmation shows the submitted name and email
+    When the confirmation shows the submitted name and email
+
+    And the reader logs out if signed in
+    And the browser is closed
 
     Examples:
       | namePrefix |
@@ -19,11 +22,14 @@ Feature: Open Library registration
 
   @signupUi @live
   Scenario Outline: Password visibility changes to <visibleType> and back
-    Given the sign-up form is open
-    When the reader toggles password visibility
-    Then the password field has type "<visibleType>"
-    When the reader toggles password visibility
-    Then the password field has type "<hiddenType>"
+    And the sign-up form is open
+    And the reader toggles password visibility
+    When the password field has type "<visibleType>"
+    And the reader toggles password visibility
+    When the password field has type "<hiddenType>"
+
+    And the reader logs out if signed in
+    And the browser is closed
 
     Examples:
       | visibleType | hiddenType |
@@ -31,9 +37,12 @@ Feature: Open Library registration
 
   @signupUi @live
   Scenario Outline: Existing readers can open the login page
-    Given the sign-up form is open
-    When the reader follows the sign-up form's log in link
-    Then the page path is "<path>"
+    And the sign-up form is open
+    And the reader follows the sign-up form's log in link
+    When the page path is "<path>"
+
+    And the reader logs out if signed in
+    And the browser is closed
 
     Examples:
       | path           |
@@ -41,10 +50,13 @@ Feature: Open Library registration
 
   @registration @generatedRegistration @riskMedium
   Scenario Outline: Malformed email <email> cannot be submitted
-    Given unique registration details are generated
+    And unique registration details are generated
     And the reader opens the Open Library sign-up page
-    When the reader submits the generated details with email "<email>"
-    Then the sign-up email is marked invalid
+    And the reader submits the generated details with email "<email>"
+    When the sign-up email is marked invalid
+
+    And the reader logs out if signed in
+    And the browser is closed
 
     Examples:
       | email          |

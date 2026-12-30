@@ -6,6 +6,7 @@ import io.cucumber.java.Scenario;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import utilities.DriverManager;
+import pages.LogoutPage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,9 +14,11 @@ import java.util.UUID;
 
 public class BrowserHooks {
     private final DriverManager driverManager;
+    private final LogoutPage logout;
 
-    public BrowserHooks(DriverManager driverManager) {
+    public BrowserHooks(DriverManager driverManager, LogoutPage logout) {
         this.driverManager = driverManager;
+        this.logout = logout;
     }
 
     @Before
@@ -41,6 +44,10 @@ public class BrowserHooks {
         } catch (RuntimeException e) {
             System.err.println("Could not capture screenshot: " + e.getClass().getSimpleName());
         } finally {
+            if (scenario.isFailed()) {
+                try { logout.logoutIfSignedIn(); }
+                catch (RuntimeException e) { System.err.println("Logout cleanup failed: " + e.getClass().getSimpleName()); }
+            }
             driverManager.quit();
         }
     }

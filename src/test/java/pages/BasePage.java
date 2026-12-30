@@ -46,4 +46,7 @@ public abstract class BasePage {
     protected WebElement waitUntilLastElementIsVisible(By element) {
         return synchronization.waitForLastVisible(element);
     }
-}
+
+    protected void waitUntilElementIsAbsent(By element) {
+        synchronization.waitUntilElementIsAbsent(element);
+    }}

@@ -6,15 +6,18 @@ Feature: Personal book lists
   # IntelliJ uses the configured live account by default. CI sets -Dlists.live=false.
 
   Background:
-    Given the reader opens the list login from the homepage
-    When the reader signs in to the list test account
+    And the reader opens the list login from the homepage
+    And the reader signs in to the list test account
     And the reader opens their account lists
   @personalLists @riskHigh
   Scenario Outline: Removing <removed> preserves <kept>
-    Given a personal list contains "<kept>" and "<removed>"
-    When the reader removes "<removed>" from the list
-    Then the saved list contains "<kept>"
-    And the saved list does not contain "<removed>"
+    And a personal list contains "<kept>" and "<removed>"
+    And the reader removes "<removed>" from the list
+    When the saved list contains "<kept>"
+    When the saved list does not contain "<removed>"
+
+    And the reader logs out if signed in
+    And the browser is closed
 
     Examples:
       | kept                 | removed              |
@@ -23,8 +26,11 @@ Feature: Personal book lists
 
   @personalLists @riskMedium
   Scenario Outline: A list cannot be saved without a <field>
-    When the reader submits a new list without a name
-    Then the list field "<field>" is marked invalid
+    And the reader submits a new list without a name
+    When the list field "<field>" is marked invalid
+
+    And the reader logs out if signed in
+    And the browser is closed
 
     Examples:
       | field |
@@ -32,7 +38,10 @@ Feature: Personal book lists
 
   @personalLists @listAccess @riskHigh
   Scenario Outline: A signed-in reader can open their account lists
-    Then the account section "<section>" is visible
+    When the account section "<section>" is visible
+
+    And the reader logs out if signed in
+    And the browser is closed
 
     Examples:
       | section |

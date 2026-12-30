@@ -69,3 +69,7 @@ The default CI run sets `-Dlists.live=false` to use the local list simulation. S
 ## Browser window and ad dismissal
 
 Chrome starts maximized. Headless runs use a 1440 × 1000 fallback size. The Selenium listener checks for recognizable ad-close controls during browser interactions, including inside identified advertisement frames. It leaves unrelated close buttons alone. Checks are throttled and occur on the next Selenium command, so an ad with different markup may need an additional selector in `AdPopupHandler`.
+
+## Scenario step format
+
+All feature actions use `And` and validation steps use `When`, following the requested project convention. Each scenario ends with `And the reader logs out if signed in` followed by `And the browser is closed`. Scenarios that never sign in skip logout. If a scenario fails before cleanup, the browser hook captures a screenshot and attempts logout and closure.
